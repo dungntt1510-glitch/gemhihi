@@ -903,7 +903,7 @@
     <dialog id="ls" class="p-0 w-[94vw] max-w-2xl max-h-[88dvh] rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 shadow-2xl overflow-hidden flex-col open:flex">
         <div class="sticky top-0 z-10 flex items-center justify-between gap-2 px-4 sm:px-5 py-3 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-b border-slate-200 dark:border-slate-700 shrink-0">
             <h2 id="ls-dialog-title" class="text-base sm:text-lg font-extrabold truncate">🧭 Khảo sát phong cách học</h2>
-            <button type="button" onclick="ls.close()" aria-label="Đóng khảo sát" class="min-w-[44px] min-h-[44px] rounded-xl flex items-center justify-center text-slate-500 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800 font-bold text-sm transition shrink-0">Đóng ✕</button>
+            <button type="button" onclick="ls.close()" aria-label="Đóng khảo sát" class="ls-x min-w-[44px] min-h-[44px] rounded-xl flex items-center justify-center text-slate-500 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800 font-bold text-sm transition shrink-0">Đóng ✕</button>
         </div>
         <div id="ls-body" class="flex-1 overflow-y-auto thin-scroll p-4 sm:p-5 space-y-4 text-sm"></div>
     </dialog>
@@ -949,6 +949,30 @@
     <!-- =========================================
          DIALOG 3: TRUNG TÂM KIẾN TRÚC 4 TẦNG (ROUTER • RAG • CACHE & EVAL • PHẢN HỒI)
          ========================================= -->
+    <style>#ls[data-forced="1"] .ls-x, #ls[data-forced="1"] .ls-skip { display: none !important; }</style>
+    <dialog id="ob-dialog" class="p-0 w-[94vw] max-w-lg max-h-[92dvh] rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 shadow-2xl">
+        <form onsubmit="obSubmit(event)" class="p-5 space-y-3 text-sm overflow-y-auto max-h-[92dvh]">
+            <div>
+                <div class="text-[11px] font-bold text-indigo-600 dark:text-indigo-300">BƯỚC 1/2 • HỒ SƠ HỌC TẬP</div>
+                <h2 class="text-lg font-extrabold">Chào mừng đến Gemhihi! Cho mình biết về cậu nhé</h2>
+                <p class="text-xs opacity-75 mt-1">Điền đủ các mục dưới đây, sau đó làm khảo sát ngắn (khoảng 2 phút) để gia sư dạy đúng cách với cậu.</p>
+            </div>
+            <label class="block font-bold">Tên gọi<input id="ob-name" type="text" maxlength="40" placeholder="VD: Minh" class="w-full min-h-[44px] px-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700"></label>
+            <label class="block font-bold">Lớp / Trình độ<select id="ob-grade" class="w-full min-h-[44px] px-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700"><option value="">-- Chọn --</option><option value="Lớp 6">Lớp 6</option><option value="Lớp 7">Lớp 7</option><option value="Lớp 8">Lớp 8</option><option value="Lớp 9">Lớp 9</option><option value="Lớp 10">Lớp 10</option><option value="Lớp 11">Lớp 11</option><option value="Lớp 12">Lớp 12</option><option value="Đại học">Đại học</option><option value="Người đi làm / Tự học">Người đi làm / Tự học</option></select></label>
+            <label class="block font-bold">Môn hoặc mục tiêu chính<input id="ob-goal" type="text" maxlength="80" placeholder="VD: Thi cuối kỳ Toán, IELTS 6.5..." class="w-full min-h-[44px] px-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700"></label>
+            <label class="block font-bold">Chương trình theo học<select id="ob-curriculum" class="w-full min-h-[44px] px-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700"><option value="">-- Chọn --</option><option value="GDPT 2018">GDPT 2018 (Việt Nam)</option><option value="IELTS">IELTS / Học thuật Quốc tế</option><option value="AP">AP (Advanced Placement)</option><option value="Đại học">Đại học / Chuyên sâu</option><option value="Khác">Tự học / Khác</option></select></label>
+            <label class="block font-bold">Thời gian học mỗi ngày<select id="ob-time" class="w-full min-h-[44px] px-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700"><option value="">-- Chọn --</option><option value="30 phút">30 phút</option><option value="1 tiếng">1 tiếng</option><option value="2 tiếng">2 tiếng</option><option value="Hơn 2 tiếng">Hơn 2 tiếng</option></select></label>
+            <p id="ob-err" class="hidden text-xs font-bold text-rose-600 dark:text-rose-400 bg-rose-50 dark:bg-rose-500/15 px-3 py-2 rounded-xl border border-rose-200 dark:border-rose-500/30"></p>
+            <button type="submit" class="w-full min-h-[48px] rounded-xl brand-gradient text-white font-bold shadow-md shadow-indigo-500/25">Tiếp tục: làm khảo sát</button>
+            <div class="pt-2 border-t border-slate-200 dark:border-slate-700 space-y-2">
+                <div class="text-xs font-bold">Đã dùng Gemhihi trước đó?</div>
+                <div id="ob-saved" class="space-y-2"></div>
+                <button type="button" onclick="document.getElementById('ob-file').click()" class="min-h-[40px] px-3 rounded-xl border border-slate-300 dark:border-slate-600 font-bold text-xs">Mở file dữ liệu .json</button>
+                <input id="ob-file" type="file" accept=".json" class="hidden" onchange="importAllBackup(event)">
+            </div>
+        </form>
+    </dialog>
+
     <dialog id="user-dialog" class="p-0 w-[94vw] max-w-lg max-h-[88dvh] rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 shadow-2xl">
         <div class="p-4 space-y-3 text-sm overflow-y-auto max-h-[88dvh]">
             <div class="flex items-center justify-between">
@@ -3930,6 +3954,7 @@
             const parts = [BASE_SYSTEM_INSTRUCTION, modeText];
 
             const pInfo = [
+                profile.name && `Tên học sinh: ${profile.name}`,
                 profile.grade && `Lớp/Trình độ: ${profile.grade}`,
                 profile.curriculum && `Chương trình: ${profile.curriculum}`,
                 profile.goal && `Mục tiêu: ${profile.goal}`,
@@ -4659,6 +4684,7 @@
 
         // Pipeline chính 4 tầng
         async function sendPrompt(text, opts = {}) {
+            if (needsOnboarding()) { enforceOnboarding(); return; }
             const cleanText = String(text || "").trim();
             if (!cleanText || isBusy) return;
             const attachment = opts.attachment || null;
@@ -5334,6 +5360,7 @@
                     rebuildRagIndex(); saveState(); fillProfileInputs(); syncSurveyOption(); renderStats(); renderMistakesSidebar(); renderTodos(); syncPedagogyButtons();
                     renderSysMemoryTab(document.getElementById("sys-body"));
                     showToast("Đã khôi phục backup thành công!");
+                    obAfterImport();
                 } catch (err) { showToast("File JSON backup không hợp lệ.", "error"); }
             };
             r.readAsText(file, "utf-8");
@@ -5375,7 +5402,7 @@
                 <p id="ls-err" class="hidden text-xs font-bold text-rose-600 dark:text-rose-400 bg-rose-50 dark:bg-rose-500/15 px-3 py-2 rounded-xl border border-rose-200 dark:border-rose-500/30"></p>
                 <div class="flex flex-col sm:flex-row gap-2 pt-1">
                     <button type="submit" class="flex-1 min-h-[48px] px-5 rounded-xl brand-gradient text-white font-bold text-sm shadow-md shadow-indigo-500/25">Xem kết quả & Lưu hồ sơ</button>
-                    <button type="button" onclick="ls.close()" class="min-h-[48px] px-5 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 font-bold text-sm">Để sau</button>
+                    <button type="button" onclick="ls.close()" class="ls-skip min-h-[48px] px-5 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 font-bold text-sm">Để sau</button>
                 </div>
             </form>`;
             const form = document.getElementById("ls-form");
@@ -5406,6 +5433,7 @@
                 profile.style = res.displayValue; profile.styleSource = "survey";
                 saveState(); fillProfileInputs(); renderStats(); lsShow(res, false);
                 showToast("Đã lưu kết quả khảo sát vào hồ sơ!");
+                document.getElementById("ls").removeAttribute("data-forced");
             });
         }
         function lsShow(res) {
@@ -5471,7 +5499,7 @@
             return { profile, stats, todos, mistakesMemory, feedbackLog: feedbackLog.slice(0, 50), surveyResult, miTriedMap, metrics, messages: slimMessagesForSave() };
         }
         function defaultUserLabel() {
-            return `${profile.grade || "Chưa nhập lớp"}${profile.goal ? " • " + profile.goal : ""}`;
+            return `${profile.name ? profile.name + " • " : ""}${profile.grade || "Chưa nhập lớp"}${profile.goal ? " • " + profile.goal : ""}`;
         }
         function saveCurrentUser(name) {
             const list = getSavedUsers();
@@ -5529,10 +5557,11 @@
         function deleteSavedUser(id) {
             if (!confirm("Xóa hồ sơ đã lưu này?")) return;
             try { localStorage.setItem(SAVED_KEY, JSON.stringify(getSavedUsers().filter((x) => x.id !== id))); } catch (e) {}
-            renderUserDialog();
+            renderUserDialog(); if (document.getElementById("ob-saved")) renderSavedList("ob-saved");
         }
-        function renderUserDialog() {
-            const box = document.getElementById("ud-list");
+        function renderUserDialog() { renderSavedList("ud-list"); }
+        function renderSavedList(boxId) {
+            const box = document.getElementById(boxId);
             if (!box) return;
             const list = getSavedUsers();
             box.innerHTML = list.length ? list.map((u) => `
@@ -5546,9 +5575,64 @@
                 </div>`).join("") : `<div class="text-xs opacity-70">Chưa có hồ sơ nào được lưu trên máy này.</div>`;
         }
 
+        // ==========================================
+        // BẮT BUỘC HOÀN THÀNH HỒ SƠ + KHẢO SÁT KHI VÀO APP
+        // ==========================================
+        function needsOnboarding() {
+            const ok = [profile.grade, profile.goal, profile.curriculum, profile.time].every((v) => v && String(v).trim() !== "");
+            return !ok || !surveyResult;
+        }
+        function enforceOnboarding() {
+            if (!needsOnboarding()) return;
+            const ob = document.getElementById("ob-dialog");
+            const profileOk = [profile.grade, profile.goal, profile.curriculum, profile.time].every((v) => v && String(v).trim() !== "");
+            if (!profileOk) {
+                ["name", "grade", "goal", "curriculum", "time"].forEach((k) => {
+                    const el = document.getElementById("ob-" + k);
+                    if (el && !el.value && profile[k]) el.value = profile[k];
+                });
+                const saved = document.getElementById("ob-saved");
+                if (saved) renderSavedList("ob-saved");
+                if (!ob.open) ob.showModal();
+                return;
+            }
+            if (ob.open) ob.close();
+            const d = document.getElementById("ls");
+            d.setAttribute("data-forced", "1");
+            lsOpen();
+        }
+        function obSubmit(e) {
+            e.preventDefault();
+            const g = (k) => (document.getElementById("ob-" + k).value || "").trim();
+            const err = document.getElementById("ob-err");
+            const vals = { name: g("name"), grade: g("grade"), goal: g("goal"), curriculum: g("curriculum"), time: g("time") };
+            const missing = { name: "tên gọi", grade: "lớp / trình độ", goal: "môn hoặc mục tiêu", curriculum: "chương trình", time: "thời gian học mỗi ngày" };
+            const first = Object.keys(vals).find((k) => !vals[k]);
+            if (first) { err.textContent = `Bạn hãy điền ${missing[first]} nhé!`; err.classList.remove("hidden"); return; }
+            err.classList.add("hidden");
+            Object.assign(profile, vals);
+            saveState(); fillProfileInputs(); renderStats();
+            document.getElementById("ob-dialog").close();
+        }
+        function obAfterImport() {
+            if (needsOnboarding()) return;
+            const ob = document.getElementById("ob-dialog"); if (ob && ob.open) ob.close();
+            const d = document.getElementById("ls"); d.removeAttribute("data-forced"); if (d.open) d.close();
+        }
+        function initOnboarding() {
+            const ob = document.getElementById("ob-dialog"), d = document.getElementById("ls");
+            ob.addEventListener("cancel", (e) => e.preventDefault());
+            d.addEventListener("cancel", (e) => { if (d.getAttribute("data-forced") === "1" && !surveyResult) e.preventDefault(); });
+            const again = () => setTimeout(enforceOnboarding, 0);
+            ob.addEventListener("close", again);
+            d.addEventListener("close", () => { if (surveyResult) d.removeAttribute("data-forced"); again(); });
+            enforceOnboarding();
+        }
+
         window.addEventListener("DOMContentLoaded", () => {
             loadState();
             updatePomodoroUI();
+            initOnboarding();
         });
     </script>
 </body>
