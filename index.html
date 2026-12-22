@@ -684,7 +684,7 @@
                         </svg>
                     </button>
 
-                    <button type="button" onclick="startNewChat()" title="Cuộc trò chuyện mới" aria-label="Cuộc trò chuyện mới" class="min-w-[40px] min-h-[40px] sm:min-h-[44px] px-1.5 sm:px-2.5 rounded-xl flex items-center justify-center gap-1 text-slate-600 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700/70 transition text-xs font-bold">
+                    <button type="button" onclick="openUserDialog()" title="Mới / Người dùng mới" aria-label="Mới / Người dùng mới" class="min-w-[40px] min-h-[40px] sm:min-h-[44px] px-1.5 sm:px-2.5 rounded-xl flex items-center justify-center gap-1 text-slate-600 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700/70 transition text-xs font-bold">
                         <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/>
                         </svg>
@@ -949,6 +949,36 @@
     <!-- =========================================
          DIALOG 3: TRUNG TÂM KIẾN TRÚC 4 TẦNG (ROUTER • RAG • CACHE & EVAL • PHẢN HỒI)
          ========================================= -->
+    <dialog id="user-dialog" class="p-0 w-[94vw] max-w-lg max-h-[88dvh] rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 shadow-2xl">
+        <div class="p-4 space-y-3 text-sm overflow-y-auto max-h-[88dvh]">
+            <div class="flex items-center justify-between">
+                <h2 class="text-base font-extrabold">Mới &amp; dữ liệu người dùng</h2>
+                <button type="button" onclick="document.getElementById('user-dialog').close()" class="min-h-[40px] px-3 rounded-xl border border-slate-300 dark:border-slate-600 font-bold text-xs">Đóng</button>
+            </div>
+            <button type="button" onclick="userDlgNewChat()" class="w-full min-h-[44px] rounded-xl border border-indigo-300 dark:border-indigo-500/50 text-indigo-700 dark:text-indigo-300 font-bold">Cuộc trò chuyện mới (giữ hồ sơ hiện tại)</button>
+            <div class="p-3 rounded-2xl border border-slate-200 dark:border-slate-700 space-y-2">
+                <div class="font-bold">Lưu dữ liệu người dùng hiện tại</div>
+                <input id="ud-name" type="text" maxlength="60" placeholder="Tên hoặc ghi chú (không bắt buộc)" class="w-full min-h-[40px] px-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+                <div class="flex flex-wrap gap-2">
+                    <button type="button" onclick="userDlgSave()" class="flex-1 min-h-[40px] px-3 rounded-xl bg-indigo-600 text-white font-bold text-xs">Lưu vào máy này</button>
+                    <button type="button" onclick="userDlgDownload()" class="flex-1 min-h-[40px] px-3 rounded-xl border border-slate-300 dark:border-slate-600 font-bold text-xs">Tải file .json</button>
+                    <button type="button" onclick="document.getElementById('ud-file').click()" class="flex-1 min-h-[40px] px-3 rounded-xl border border-slate-300 dark:border-slate-600 font-bold text-xs">Mở file .json</button>
+                    <input id="ud-file" type="file" accept=".json" class="hidden" onchange="importAllBackup(event)">
+                </div>
+            </div>
+            <div class="p-3 rounded-2xl border border-rose-200 dark:border-rose-500/40 bg-rose-50/60 dark:bg-rose-500/10 space-y-2">
+                <div class="font-bold text-rose-700 dark:text-rose-300">Người dùng mới</div>
+                <p class="text-xs opacity-80">Xóa hồ sơ, khảo sát, tiến độ, lỗi hay gặp, phản hồi, bộ nhớ đệm và cuộc trò chuyện của người trước. Cấu hình model và API key của máy được giữ lại.</p>
+                <label class="flex items-center gap-2 text-xs font-semibold"><input id="ud-keep" type="checkbox" checked> Lưu bản sao vào “Hồ sơ đã lưu” trước khi xóa</label>
+                <button type="button" onclick="userDlgNewUser()" class="w-full min-h-[44px] rounded-xl bg-rose-600 text-white font-bold">Bắt đầu người dùng mới</button>
+            </div>
+            <div class="space-y-2">
+                <div class="font-bold">Hồ sơ đã lưu trên máy này</div>
+                <div id="ud-list" class="space-y-2"></div>
+            </div>
+        </div>
+    </dialog>
+
     <dialog id="sys-dialog" class="p-0 w-[95vw] max-w-3xl max-h-[90dvh] rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 shadow-2xl overflow-hidden flex-col open:flex">
         <div class="sticky top-0 z-10 px-4 sm:px-5 pt-3 pb-2 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-b border-slate-200 dark:border-slate-700 shrink-0 space-y-2.5">
             <div class="flex items-center justify-between gap-2">
@@ -1236,7 +1266,8 @@
                 const t = JSON.parse(localStorage.getItem(KEYS.TODOS) || "null");
                 if (Array.isArray(t)) todos = t;
 
-                const m = JSON.parse(localStorage.getItem(KEYS.MESSAGES) || "null");
+                try { localStorage.removeItem(KEYS.MESSAGES); } catch (e) {}
+                const m = JSON.parse(sessionStorage.getItem(KEYS.MESSAGES) || "null");
                 if (Array.isArray(m)) messages = m;
 
                 const sv = JSON.parse(localStorage.getItem(KEYS.SURVEY) || "null");
@@ -1301,7 +1332,7 @@
                     }
                     return copy;
                 });
-                localStorage.setItem(KEYS.MESSAGES, JSON.stringify(slimMsgs));
+                sessionStorage.setItem(KEYS.MESSAGES, JSON.stringify(slimMsgs));
                 localStorage.setItem(KEYS.MI_TRIED, JSON.stringify(miTriedMap));
                 localStorage.setItem(KEYS.RAG_DOCS, JSON.stringify(ragDocs.slice(0, 30)));
                 localStorage.setItem(KEYS.CACHE, JSON.stringify(semanticCache.slice(0, 60)));
@@ -5421,6 +5452,99 @@
                 if (!document.getElementById("drawer-backdrop").classList.contains("hidden")) closeMobileDrawer();
             }
         });
+
+        // ==========================================
+        // QUẢN LÝ NGƯỜI DÙNG: lưu hồ sơ, người dùng mới, khôi phục
+        // ==========================================
+        const SAVED_KEY = "gemhihi_v5_saved";
+        function getSavedUsers() {
+            try { const a = JSON.parse(localStorage.getItem(SAVED_KEY) || "[]"); return Array.isArray(a) ? a : []; } catch (e) { return []; }
+        }
+        function slimMessagesForSave() {
+            return messages.slice(-40).map((m) => {
+                const c = { ...m };
+                if (c.attachmentMeta && c.attachmentMeta.dataUrl) { c.attachmentMeta = { ...c.attachmentMeta }; delete c.attachmentMeta.dataUrl; }
+                return c;
+            });
+        }
+        function buildUserSnapshot() {
+            return { profile, stats, todos, mistakesMemory, feedbackLog: feedbackLog.slice(0, 50), surveyResult, miTriedMap, metrics, messages: slimMessagesForSave() };
+        }
+        function defaultUserLabel() {
+            return `${profile.grade || "Chưa nhập lớp"}${profile.goal ? " • " + profile.goal : ""}`;
+        }
+        function saveCurrentUser(name) {
+            const list = getSavedUsers();
+            list.unshift({ id: "u" + Date.now(), name: (name || "").trim() || defaultUserLabel(), savedAt: new Date().toISOString(), data: buildUserSnapshot() });
+            try { localStorage.setItem(SAVED_KEY, JSON.stringify(list.slice(0, 20))); return true; }
+            catch (e) { showToast("Bộ nhớ trình duyệt đã đầy. Hãy tải file .json về máy.", "error", 5000); return false; }
+        }
+        function wipeUserData() {
+            if (typeof isBusy !== "undefined" && isBusy) abortActiveRequest("user");
+            [KEYS.PROFILE, KEYS.STATS, KEYS.TODOS, KEYS.MESSAGES, KEYS.SURVEY, KEYS.MI_TRIED, KEYS.CACHE, KEYS.FEEDBACK, KEYS.MISTAKES, KEYS.METRICS]
+                .forEach((k) => { try { localStorage.removeItem(k); } catch (e) {} });
+            try { sessionStorage.removeItem(KEYS.MESSAGES); } catch (e) {}
+            location.reload();
+        }
+        function openUserDialog() {
+            renderUserDialog();
+            const d = document.getElementById("user-dialog");
+            if (!d.open) d.showModal();
+        }
+        function userDlgNewChat() { document.getElementById("user-dialog").close(); startNewChat(); }
+        function userDlgSave() {
+            const inp = document.getElementById("ud-name");
+            if (saveCurrentUser(inp.value)) { inp.value = ""; renderUserDialog(); showToast("Đã lưu dữ liệu người dùng vào máy này"); }
+        }
+        function userDlgDownload() {
+            const label = (document.getElementById("ud-name").value || "").trim() || defaultUserLabel();
+            const safe = label.replace(/[^\p{L}\p{N}]+/gu, "_").slice(0, 40) || "nguoi_dung";
+            downloadJsonFile({ version: "5.6", type: "gemhihi-user", exportedAt: new Date().toISOString(), ...buildUserSnapshot() }, `gemhihi_${safe}_${new Date().toISOString().slice(0, 10)}.json`);
+            showToast("Đã tải file dữ liệu người dùng");
+        }
+        function userDlgNewUser() {
+            const keep = document.getElementById("ud-keep").checked;
+            if (keep && !saveCurrentUser(document.getElementById("ud-name").value)) return;
+            wipeUserData();
+        }
+        function restoreSavedUser(id) {
+            const u = getSavedUsers().find((x) => x.id === id);
+            if (!u) return;
+            if (!confirm("Khôi phục hồ sơ này? Dữ liệu đang có trên màn hình sẽ bị thay thế (hãy lưu trước nếu cần).")) return;
+            const d = u.data || {};
+            try {
+                localStorage.setItem(KEYS.PROFILE, JSON.stringify(d.profile || {}));
+                localStorage.setItem(KEYS.STATS, JSON.stringify(d.stats || {}));
+                localStorage.setItem(KEYS.TODOS, JSON.stringify(d.todos || []));
+                localStorage.setItem(KEYS.MISTAKES, JSON.stringify(d.mistakesMemory || []));
+                localStorage.setItem(KEYS.FEEDBACK, JSON.stringify(d.feedbackLog || []));
+                localStorage.setItem(KEYS.MI_TRIED, JSON.stringify(d.miTriedMap || {}));
+                if (d.metrics) localStorage.setItem(KEYS.METRICS, JSON.stringify(d.metrics));
+                if (d.surveyResult) localStorage.setItem(KEYS.SURVEY, JSON.stringify(d.surveyResult)); else localStorage.removeItem(KEYS.SURVEY);
+                localStorage.removeItem(KEYS.CACHE);
+                sessionStorage.setItem(KEYS.MESSAGES, JSON.stringify(d.messages || []));
+            } catch (e) { showToast("Không khôi phục được hồ sơ", "error"); return; }
+            location.reload();
+        }
+        function deleteSavedUser(id) {
+            if (!confirm("Xóa hồ sơ đã lưu này?")) return;
+            try { localStorage.setItem(SAVED_KEY, JSON.stringify(getSavedUsers().filter((x) => x.id !== id))); } catch (e) {}
+            renderUserDialog();
+        }
+        function renderUserDialog() {
+            const box = document.getElementById("ud-list");
+            if (!box) return;
+            const list = getSavedUsers();
+            box.innerHTML = list.length ? list.map((u) => `
+                <div class="flex items-center gap-2 p-2.5 rounded-xl border border-slate-200 dark:border-slate-700">
+                    <div class="flex-1 min-w-0">
+                        <div class="font-bold text-xs truncate">${escapeHtml(u.name)}</div>
+                        <div class="text-[10.5px] opacity-70">${new Date(u.savedAt).toLocaleString("vi-VN")} • ${(u.data?.messages || []).length} tin nhắn</div>
+                    </div>
+                    <button type="button" onclick="restoreSavedUser('${u.id}')" class="min-h-[36px] px-3 rounded-lg bg-indigo-600 text-white font-bold text-xs">Mở lại</button>
+                    <button type="button" onclick="deleteSavedUser('${u.id}')" class="min-h-[36px] px-3 rounded-lg border border-slate-300 dark:border-slate-600 font-bold text-xs">Xóa</button>
+                </div>`).join("") : `<div class="text-xs opacity-70">Chưa có hồ sơ nào được lưu trên máy này.</div>`;
+        }
 
         window.addEventListener("DOMContentLoaded", () => {
             loadState();
