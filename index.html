@@ -684,7 +684,8 @@
                         </svg>
                     </button>
 
-                    <button type="button" onclick="openUserDialog()" title="Mới / Người dùng mới" aria-label="Mới / Người dùng mới" class="min-w-[40px] min-h-[40px] sm:min-h-[44px] px-1.5 sm:px-2.5 rounded-xl flex items-center justify-center gap-1 text-slate-600 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700/70 transition text-xs font-bold">
+                    <button type="button" onclick="openReportDialog()" title="Khám phá & báo cáo" class="min-h-[40px] px-3 rounded-xl border border-slate-300 dark:border-slate-600 font-bold text-xs">Báo cáo</button>
+                <button type="button" onclick="openUserDialog()" title="Mới / Người dùng mới" aria-label="Mới / Người dùng mới" class="min-w-[40px] min-h-[40px] sm:min-h-[44px] px-1.5 sm:px-2.5 rounded-xl flex items-center justify-center gap-1 text-slate-600 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700/70 transition text-xs font-bold">
                         <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/>
                         </svg>
@@ -963,6 +964,7 @@
             <label class="block font-bold">Chương trình theo học<select id="ob-curriculum" class="w-full min-h-[44px] px-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700"><option value="">-- Chọn --</option><option value="GDPT 2018">GDPT 2018 (Việt Nam)</option><option value="IELTS">IELTS / Học thuật Quốc tế</option><option value="AP">AP (Advanced Placement)</option><option value="Đại học">Đại học / Chuyên sâu</option><option value="Khác">Tự học / Khác</option></select></label>
             <label class="block font-bold">Thời gian học mỗi ngày<select id="ob-time" class="w-full min-h-[44px] px-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700"><option value="">-- Chọn --</option><option value="30 phút">30 phút</option><option value="1 tiếng">1 tiếng</option><option value="2 tiếng">2 tiếng</option><option value="Hơn 2 tiếng">Hơn 2 tiếng</option></select></label>
             <p id="ob-err" class="hidden text-xs font-bold text-rose-600 dark:text-rose-400 bg-rose-50 dark:bg-rose-500/15 px-3 py-2 rounded-xl border border-rose-200 dark:border-rose-500/30"></p>
+            <label class="flex items-start gap-2 text-xs"><input id="ob-consent" type="checkbox" class="mt-0.5"> <span>Mình hiểu câu hỏi được gửi tới Google Gemini để trả lời, sẽ không nhập thông tin cá nhân nhạy cảm (số điện thoại, địa chỉ, mật khẩu). Nếu dưới 18 tuổi, mình đã được phụ huynh đồng ý.</span></label>
             <button type="submit" class="w-full min-h-[48px] rounded-xl brand-gradient text-white font-bold shadow-md shadow-indigo-500/25">Tiếp tục: làm khảo sát</button>
             <div class="pt-2 border-t border-slate-200 dark:border-slate-700 space-y-2">
                 <div class="text-xs font-bold">Đã dùng Gemhihi trước đó?</div>
@@ -972,6 +974,11 @@
             </div>
         </form>
     </dialog>
+
+    <style>#print-report{display:none}@media print{body>*:not(#print-report){display:none!important}dialog{display:none!important}#print-report{display:block!important;padding:24px;color:#000;background:#fff}}</style>
+    <div id="print-report"></div>
+    <dialog id="rp-dialog" class="p-0 w-[94vw] max-w-2xl max-h-[90dvh] rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 shadow-2xl"><div class="p-4 space-y-4 text-sm overflow-y-auto max-h-[90dvh]"><div class="flex items-center justify-between"><h2 class="text-base font-extrabold">Khám phá &amp; báo cáo</h2><button type="button" onclick="document.getElementById('rp-dialog').close()" class="min-h-[40px] px-3 rounded-xl border border-slate-300 dark:border-slate-600 font-bold text-xs">Đóng</button></div><div id="rp-body" class="space-y-4"></div></div></dialog>
+    <dialog id="lp-dialog" class="p-0 w-[94vw] max-w-2xl max-h-[90dvh] rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 shadow-2xl"><div class="p-4 space-y-3 text-sm overflow-y-auto max-h-[90dvh]"><div class="flex justify-end"><button type="button" onclick="lp=null;document.getElementById('lp-dialog').close()" class="min-h-[40px] px-3 rounded-xl border border-slate-300 dark:border-slate-600 font-bold text-xs">Thoát</button></div><div id="lp-body" class="space-y-3"></div></div></dialog>
 
     <dialog id="user-dialog" class="p-0 w-[94vw] max-w-lg max-h-[88dvh] rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 shadow-2xl">
         <div class="p-4 space-y-3 text-sm overflow-y-auto max-h-[88dvh]">
@@ -1034,6 +1041,7 @@
         // Máy chủ trung gian giữ key (Cloudflare Worker / Netlify Function). Ví dụ: "/api/gemini". Để trống = dùng key nhập trong app.
         const PROXY_URL = "/api/gemini";
         const GEMINI_RETRY_STATUS = [429, 500, 502, 503, 504];
+        const GEMINI_MODEL_POOL = ["gemini-3.8-flash", "gemini-3.5-flash-lite"];
         const GEMINI_FALLBACK_STATUS = [400, 404, 429, 500, 502, 503, 504];
         const GEMINI_ERROR_HINTS = {
             400: "Yêu cầu không hợp lệ (kiểm tra tên model)",
@@ -1221,6 +1229,17 @@
 
         // Mọi lời gọi Gemini đi qua đây: key nằm ở header (không nằm trên URL), hỗ trợ proxy và tự thử lại khi quá tải
         async function geminiRequest(endpoint, init) {
+            let res = await geminiRequestOnce(endpoint, init);
+            if (res.ok || !GEMINI_RETRY_STATUS.includes(res.status)) return res;
+            const cur = decodeURIComponent((endpoint.match(/models\/([^:?]+)/) || [])[1] || "");
+            for (const m of GEMINI_MODEL_POOL.filter((x) => x !== cur)) {
+                if (init.signal && init.signal.aborted) break;
+                res = await geminiRequestOnce(endpoint.replace(/models\/[^:?]+/, "models/" + encodeURIComponent(m)), init);
+                if (res.ok) break;
+            }
+            return res;
+        }
+        async function geminiRequestOnce(endpoint, init) {
             const model = decodeURIComponent((endpoint.match(/models\/([^:?]+)/) || [])[1] || "");
             const signal = init.signal;
             const body = init.body;
@@ -5496,7 +5515,7 @@
             });
         }
         function buildUserSnapshot() {
-            return { profile, stats, todos, mistakesMemory, feedbackLog: feedbackLog.slice(0, 50), surveyResult, miTriedMap, metrics, messages: slimMessagesForSave() };
+            return { profile, stats, todos, mistakesMemory, feedbackLog: feedbackLog.slice(0, 50), surveyResult, miTriedMap, metrics, loop: getLoop(), messages: slimMessagesForSave() };
         }
         function defaultUserLabel() {
             return `${profile.name ? profile.name + " • " : ""}${profile.grade || "Chưa nhập lớp"}${profile.goal ? " • " + profile.goal : ""}`;
@@ -5511,7 +5530,7 @@
             if (typeof isBusy !== "undefined" && isBusy) abortActiveRequest("user");
             [KEYS.PROFILE, KEYS.STATS, KEYS.TODOS, KEYS.MESSAGES, KEYS.SURVEY, KEYS.MI_TRIED, KEYS.CACHE, KEYS.FEEDBACK, KEYS.MISTAKES, KEYS.METRICS]
                 .forEach((k) => { try { localStorage.removeItem(k); } catch (e) {} });
-            try { sessionStorage.removeItem(KEYS.MESSAGES); } catch (e) {}
+            try { sessionStorage.removeItem(KEYS.MESSAGES); localStorage.removeItem(LOOP_KEY); } catch (e) {}
             location.reload();
         }
         function openUserDialog() {
@@ -5549,6 +5568,7 @@
                 localStorage.setItem(KEYS.MI_TRIED, JSON.stringify(d.miTriedMap || {}));
                 if (d.metrics) localStorage.setItem(KEYS.METRICS, JSON.stringify(d.metrics));
                 if (d.surveyResult) localStorage.setItem(KEYS.SURVEY, JSON.stringify(d.surveyResult)); else localStorage.removeItem(KEYS.SURVEY);
+                localStorage.setItem(LOOP_KEY, JSON.stringify(d.loop || []));
                 localStorage.removeItem(KEYS.CACHE);
                 sessionStorage.setItem(KEYS.MESSAGES, JSON.stringify(d.messages || []));
             } catch (e) { showToast("Không khôi phục được hồ sơ", "error"); return; }
@@ -5609,6 +5629,7 @@
             const missing = { name: "tên gọi", grade: "lớp / trình độ", goal: "môn hoặc mục tiêu", curriculum: "chương trình", time: "thời gian học mỗi ngày" };
             const first = Object.keys(vals).find((k) => !vals[k]);
             if (first) { err.textContent = `Bạn hãy điền ${missing[first]} nhé!`; err.classList.remove("hidden"); return; }
+            if (!document.getElementById("ob-consent").checked) { err.textContent = "Bạn hãy tích vào ô đồng ý ở cuối form nhé!"; err.classList.remove("hidden"); return; }
             err.classList.add("hidden");
             Object.assign(profile, vals);
             saveState(); fillProfileInputs(); renderStats();
@@ -5627,6 +5648,84 @@
             ob.addEventListener("close", again);
             d.addEventListener("close", () => { if (surveyResult) d.removeAttribute("data-forced"); again(); });
             enforceOnboarding();
+        }
+
+        // ==========================================
+        // KHÁM PHÁ & BÁO CÁO: vòng "học – kiểm tra – so sánh", PISA, demo 3 học sinh, in báo cáo
+        // ==========================================
+        const LOOP_KEY = "gemhihi_loop";
+        const LP_METHODS = {
+            diagram: { name: "Sơ đồ / hình ảnh", body: `<div class="space-y-1.5"><div class="text-xs">Đi 60 km với 30 km/h → mất <b>2 giờ</b></div><div class="h-4 rounded bg-indigo-500" style="width:66%"></div><div class="text-xs">Về 60 km với 60 km/h → mất <b>1 giờ</b></div><div class="h-4 rounded bg-emerald-500" style="width:33%"></div><div class="text-xs pt-1">Tổng 120 km trong 3 giờ → <b>40 km/h</b>, không phải 45. Đoạn chậm chiếm nhiều thời gian hơn nên kéo trung bình xuống.</div></div>` },
+            formula: { name: "Công thức", body: `<p>Khi hai quãng đường <b>bằng nhau</b>: <b>v = 2·v₁·v₂ / (v₁ + v₂)</b>.</p><p>Ví dụ v₁ = 30, v₂ = 60: 2·30·60 / 90 = <b>40 km/h</b>.</p><p class="text-xs opacity-75">Không dùng trung bình cộng (30+60)/2 = 45.</p>` },
+            trial: { name: "Thử số cụ thể", body: `<p>Tự chọn quãng đường dễ chia, ví dụ <b>60 km</b> mỗi chiều (chia hết cho cả hai vận tốc).</p><p>Đi: 60 ÷ 30 = 2 giờ. Về: 60 ÷ 60 = 1 giờ. Tổng 120 km ÷ 3 giờ = <b>40 km/h</b>.</p><p class="text-xs opacity-75">Cách này không cần nhớ công thức và tự kiểm tra được.</p>` }
+        };
+        const LP_QS = [
+            { q: "Đi 120 km với 40 km/h, về 120 km với 60 km/h. Tốc độ trung bình cả đi và về?", o: ["50 km/h", "48 km/h", "52 km/h"], a: 1 },
+            { q: "Đi quãng đường AB với 20 km/h, về với 30 km/h. Tốc độ trung bình cả đi và về?", o: ["25 km/h", "24 km/h", "22 km/h"], a: 1 },
+            { q: "Đi với 10 km/h, về cùng quãng đường với 15 km/h. Tốc độ trung bình cả đi và về?", o: ["12,5 km/h", "12 km/h", "11 km/h"], a: 1 }
+        ];
+        let lp = null;
+        function getLoop() { try { const a = JSON.parse(localStorage.getItem(LOOP_KEY) || "[]"); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
+        function shuffleArr(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+        function loopAgg() {
+            const agg = {};
+            getLoop().forEach((s) => s.items.forEach((it) => { const g = agg[it.m] || (agg[it.m] = { n: 0, ok: 0, sec: 0 }); g.n++; g.ok += it.ok ? 1 : 0; g.sec += it.sec; }));
+            return agg;
+        }
+        function loopTableHtml() {
+            const agg = loopAgg(), keys = Object.keys(agg);
+            if (!keys.length) return `<p class="text-xs opacity-70">Chưa có dữ liệu. Hãy làm vòng “Thử 2 cách” để so sánh.</p>`;
+            const rows = keys.map((k) => ({ k, ...agg[k], acc: agg[k].ok / agg[k].n, avg: agg[k].sec / agg[k].n })).sort((a, b) => b.acc - a.acc || a.avg - b.avg);
+            const sessions = getLoop().length;
+            const best = rows[0];
+            return `<table class="w-full text-xs"><tr class="text-left opacity-70"><th>Cách học</th><th>Đúng</th><th>Thời gian TB</th></tr>${rows.map((r) => `<tr><td class="py-1 font-bold">${LP_METHODS[r.k].name}</td><td>${r.ok}/${r.n}</td><td>${r.avg.toFixed(0)} giây</td></tr>`).join("")}</table><p class="text-xs mt-1">Gợi ý hiện tại: <b>${LP_METHODS[best.k].name}</b> (qua ${sessions} lượt). Dữ liệu còn ít nên đây chỉ là gợi ý ban đầu, hãy làm thêm vài lượt.</p>`;
+        }
+        function openReportDialog() { renderReport(); const d = document.getElementById("rp-dialog"); if (!d.open) d.showModal(); }
+        function renderReport() {
+            const bars = [["Toán", 443, 463], ["Đọc", 392, 461], ["Khoa học", 457, 482]].map((r) => ["Việt Nam", "OECD"].map((n, i) => `<div class="flex items-center gap-2 text-xs"><span class="w-28 shrink-0">${r[0]} – ${n}</span><div class="flex-1 h-2.5 rounded bg-slate-200 dark:bg-slate-700"><div class="h-2.5 rounded ${i ? "bg-slate-400" : "bg-indigo-500"}" style="width:${r[i + 1] / 6}%"></div></div><b class="w-8 text-right">${r[i + 1]}</b></div>`).join("")).join("");
+            const cards = [["An – vẽ sơ đồ", "Vẽ hai đoạn đường, ghi 2 giờ và 1 giờ, gộp thành 120 km trong 3 giờ.", "Thấy ngay vì sao không phải 45", "Chậm khi bài nhiều dữ kiện"], ["Bình – công thức", "v = 2·v₁·v₂ / (v₁+v₂) = 2·30·60 / 90 = 40.", "Nhanh, gọn", "Chỉ đúng khi hai quãng bằng nhau"], ["Chi – thử số", "Giả sử mỗi chiều 60 km: đi 2 giờ, về 1 giờ, 120 km ÷ 3 giờ = 40.", "Hiểu bản chất, tự kiểm tra được", "Cần thêm bước tính"]].map((c) => `<div class="p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-xs space-y-1"><b>${c[0]}</b><p>${c[1]}</p><p>Mạnh: ${c[2]}</p><p>Dễ vướng: ${c[3]}</p></div>`).join("");
+            document.getElementById("rp-body").innerHTML = `
+                <section class="space-y-2"><h3 class="font-extrabold">1. Một bài toán, ba người, ba cách</h3><p class="text-xs">Đi 60 km với 30 km/h, về 60 km với 60 km/h. Tốc độ trung bình? Đáp án: 40 km/h.</p><div class="grid sm:grid-cols-3 gap-2">${cards}</div></section>
+                <section class="space-y-2"><h3 class="font-extrabold">2. Cách nào hợp với cậu? (đo bằng kết quả làm bài)</h3>${loopTableHtml()}<button type="button" onclick="lpStart()" class="min-h-[44px] px-4 rounded-xl brand-gradient text-white font-bold text-xs">Thử 3 cách giải (khoảng 3 phút)</button></section>
+                <section class="space-y-2"><h3 class="font-extrabold">3. Bối cảnh PISA 2025 (điểm trung bình quốc gia)</h3>${bars}<p class="text-[11px] opacity-70">Nguồn: OECD, PISA 2025 Results (Volume I). Đây là điểm trung bình của học sinh 15 tuổi, không phải điểm của riêng cậu. Kỳ này thi trên máy tính nên khó so trực tiếp với các kỳ trước. Bài trong app là bài luyện kiểu PISA, không phải điểm PISA.</p></section>
+                <section class="space-y-2"><h3 class="font-extrabold">4. Báo cáo cho giáo viên / phụ huynh</h3><button type="button" onclick="printReport()" class="min-h-[44px] px-4 rounded-xl border border-slate-300 dark:border-slate-600 font-bold text-xs">In / lưu PDF</button></section>`;
+        }
+        function lpStart() {
+            lp = { order: shuffleArr(Object.keys(LP_METHODS)), qs: shuffleArr(LP_QS), i: 0, phase: "explain", items: [], t0: 0 };
+            document.getElementById("rp-dialog").close();
+            lpRender(); const d = document.getElementById("lp-dialog"); if (!d.open) d.showModal();
+        }
+        function lpRender() {
+            const box = document.getElementById("lp-body"); if (!lp) return;
+            if (lp.i >= 3) {
+                const s = { at: Date.now(), items: lp.items };
+                try { const a = getLoop(); a.push(s); localStorage.setItem(LOOP_KEY, JSON.stringify(a.slice(-30))); } catch (e) {}
+                box.innerHTML = `<h2 class="text-base font-extrabold">Kết quả lượt này</h2>${lp.items.map((it) => `<div class="text-xs py-1 border-b border-slate-200 dark:border-slate-700">${LP_METHODS[it.m].name}: ${it.ok ? "đúng" : "sai"} • ${it.sec} giây</div>`).join("")}<h3 class="font-extrabold pt-2">Tích lũy</h3>${loopTableHtml()}<p class="text-[11px] opacity-70">Thứ tự cách học và câu hỏi được xáo ngẫu nhiên để giảm ảnh hưởng của việc làm quen dần.</p><button type="button" onclick="document.getElementById('lp-dialog').close();openReportDialog()" class="min-h-[44px] px-4 rounded-xl brand-gradient text-white font-bold text-xs">Xem báo cáo</button>`;
+                lp = null; return;
+            }
+            const m = lp.order[lp.i], q = lp.qs[lp.i];
+            if (lp.phase === "explain") {
+                box.innerHTML = `<div class="text-[11px] font-bold text-indigo-600 dark:text-indigo-300">CÁCH ${lp.i + 1}/3 • ${LP_METHODS[m].name.toUpperCase()}</div><div class="space-y-2 text-sm">${LP_METHODS[m].body}</div><button type="button" onclick="lp.phase='ask';lp.t0=Date.now();lpRender()" class="min-h-[44px] px-4 rounded-xl brand-gradient text-white font-bold text-sm">Làm câu kiểm tra</button>`;
+            } else {
+                box.innerHTML = `<div class="text-[11px] font-bold text-indigo-600 dark:text-indigo-300">CÂU KIỂM TRA ${lp.i + 1}/3</div><p class="font-bold text-sm">${q.q}</p><div class="space-y-2">${q.o.map((t, k) => `<button type="button" onclick="lpAnswer(${k})" class="w-full text-left min-h-[44px] px-3 rounded-xl border border-slate-300 dark:border-slate-600 font-semibold text-sm">${t}</button>`).join("")}</div>`;
+            }
+        }
+        function lpAnswer(k) {
+            const sec = Math.max(1, Math.round((Date.now() - lp.t0) / 1000));
+            const m = lp.order[lp.i], q = lp.qs[lp.i];
+            lp.items.push({ m, ok: k === q.a, sec });
+            lp.i++; lp.phase = "explain"; lpRender();
+        }
+        function reportHtml() {
+            const sv = surveyResult, e = escapeHtml, p = profile;
+            const row = (a, b) => `<tr><td style="padding:4px 10px 4px 0;font-weight:bold">${a}</td><td>${e(String(b || "Chưa có"))}</td></tr>`;
+            const agg = loopAgg();
+            const loop = Object.keys(agg).map((k) => `${LP_METHODS[k].name}: đúng ${agg[k].ok}/${agg[k].n}, TB ${(agg[k].sec / agg[k].n).toFixed(0)} giây`).join("<br>");
+            return `<h1 style="font-size:20px;margin:0 0 4px">Báo cáo học tập – Gemhihi</h1><div style="font-size:12px;color:#555;margin-bottom:12px">Ngày ${new Date().toLocaleDateString("vi-VN")}</div><table style="font-size:13px">${row("Tên", p.name)}${row("Lớp / trình độ", p.grade)}${row("Môn / mục tiêu", p.goal)}${row("Chương trình", p.curriculum)}${row("Thời gian học mỗi ngày", p.time)}${row("Phong cách (khảo sát)", sv && sv.displayValue)}${row("Thế mạnh tự chọn", sv && sv.mi && sv.mi.join(", "))}${row("Chủ đề đã học", stats.topics)}</table><h2 style="font-size:15px;margin:14px 0 4px">Cách học hiệu quả (đo bằng bài kiểm tra)</h2><div style="font-size:13px">${loop || "Chưa có dữ liệu."}</div><h2 style="font-size:15px;margin:14px 0 4px">Lỗi hay gặp</h2><div style="font-size:13px">${mistakesMemory.length ? mistakesMemory.slice(0, 8).map((m) => "• " + e(m.text)).join("<br>") : "Chưa ghi nhận."}</div><p style="font-size:11px;color:#666;margin-top:16px">Lưu ý: kết quả khảo sát phong cách học là gợi ý theo sở thích, chưa chứng minh được tác dụng làm tăng điểm. Dữ liệu bài kiểm tra còn ít nên chỉ mang tính tham khảo.</p>`;
+        }
+        function printReport() {
+            document.getElementById("print-report").innerHTML = reportHtml();
+            window.print();
         }
 
         window.addEventListener("DOMContentLoaded", () => {
