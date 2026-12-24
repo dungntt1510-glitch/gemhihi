@@ -684,7 +684,8 @@
                         </svg>
                     </button>
 
-                    <button type="button" onclick="openReportDialog()" title="Khám phá & báo cáo" class="min-h-[40px] px-3 rounded-xl border border-slate-300 dark:border-slate-600 font-bold text-xs">Báo cáo</button>
+                    <button type="button" onclick="openNotebook()" title="Sổ tay ôn tập" class="min-h-[40px] px-3 rounded-xl border border-slate-300 dark:border-slate-600 font-bold text-xs">Sổ tay</button>
+                <button type="button" onclick="openReportDialog()" title="Khám phá & báo cáo" class="min-h-[40px] px-3 rounded-xl border border-slate-300 dark:border-slate-600 font-bold text-xs">Báo cáo</button>
                 <button type="button" onclick="openUserDialog()" title="Mới / Người dùng mới" aria-label="Mới / Người dùng mới" class="min-w-[40px] min-h-[40px] sm:min-h-[44px] px-1.5 sm:px-2.5 rounded-xl flex items-center justify-center gap-1 text-slate-600 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700/70 transition text-xs font-bold">
                         <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/>
@@ -977,6 +978,8 @@
 
     <style>#print-report{display:none}@media print{body>*:not(#print-report){display:none!important}dialog{display:none!important}#print-report{display:block!important;padding:24px;color:#000;background:#fff}}</style>
     <div id="print-report"></div>
+    <dialog id="qz-dialog" class="p-0 w-[94vw] max-w-2xl max-h-[90dvh] rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 shadow-2xl"><div class="p-4 space-y-3 text-sm overflow-y-auto max-h-[90dvh]"><div class="flex items-center justify-between"><h2 class="text-base font-extrabold">Trắc nghiệm nhanh</h2><button type="button" onclick="document.getElementById('qz-dialog').close()" class="min-h-[40px] px-3 rounded-xl border border-slate-300 dark:border-slate-600 font-bold text-xs">Đóng</button></div><div id="qz-body" class="space-y-3"></div></div></dialog>
+    <dialog id="nb-dialog" class="p-0 w-[94vw] max-w-2xl max-h-[90dvh] rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 shadow-2xl"><div class="p-4 space-y-3 text-sm overflow-y-auto max-h-[90dvh]"><div class="flex items-center justify-between"><h2 class="text-base font-extrabold">Sổ tay ôn tập</h2><button type="button" onclick="document.getElementById('nb-dialog').close()" class="min-h-[40px] px-3 rounded-xl border border-slate-300 dark:border-slate-600 font-bold text-xs">Đóng</button></div><div id="nb-body" class="space-y-3"></div></div></dialog>
     <dialog id="rp-dialog" class="p-0 w-[94vw] max-w-2xl max-h-[90dvh] rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 shadow-2xl"><div class="p-4 space-y-4 text-sm overflow-y-auto max-h-[90dvh]"><div class="flex items-center justify-between"><h2 class="text-base font-extrabold">Khám phá &amp; báo cáo</h2><button type="button" onclick="document.getElementById('rp-dialog').close()" class="min-h-[40px] px-3 rounded-xl border border-slate-300 dark:border-slate-600 font-bold text-xs">Đóng</button></div><div id="rp-body" class="space-y-4"></div></div></dialog>
     <dialog id="lp-dialog" class="p-0 w-[94vw] max-w-2xl max-h-[90dvh] rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 shadow-2xl"><div class="p-4 space-y-3 text-sm overflow-y-auto max-h-[90dvh]"><div class="flex justify-end"><button type="button" onclick="lp=null;document.getElementById('lp-dialog').close()" class="min-h-[40px] px-3 rounded-xl border border-slate-300 dark:border-slate-600 font-bold text-xs">Thoát</button></div><div id="lp-body" class="space-y-3"></div></div></dialog>
 
@@ -2277,7 +2280,7 @@
             return out;
         }
 
-        function renderMessageContent(rawText) {
+        function renderMessageContentBase(rawText) {
             const mathTokens = [], codeBlockTokens = [], inlineCodeTokens = [];
             let working = String(rawText || "");
 
@@ -4026,7 +4029,8 @@
             let chosenModel = (settings.cascading && route.modelTier === "deep") ? deepModel : fastModel;
             const useSearchTool = Boolean(settings.webSearch && route.needsSearch && !attachment);
 
-            const sysInstr = buildDynamicSystemInstruction(pMode, ragHits, route, attachment);
+            const sysInstr = buildDynamicSystemInstruction(pMode, ragHits, route, attachment) + (ladderOnce ? LADDER_INSTR : "");
+            ladderOnce = false;
             const contents = buildGeminiContents(userPrompt, attachment);
 
             const doFetch = async (modelName, withTools) => {
@@ -4421,7 +4425,7 @@
                     const eng = ENGINES[msg.meta.engine];
                     const traceDet = document.createElement("details");
                     traceDet.className = "group rounded-xl border border-slate-200/80 dark:border-slate-700/80 bg-white/75 dark:bg-slate-800/65 text-[11px] overflow-hidden";
-                    const tierLabel = msg.meta.cacheHit ? `⚡ Cache ${msg.meta.similarity}%` : (msg.meta.modelUsed === "offline" ? "Offline" : (msg.meta.modelTier === "deep" ? `Deep: ${msg.meta.modelUsed}` : `Fast: ${msg.meta.modelUsed}`));
+                    const tierLabel = msg.meta.cacheHit ? `⚡ Cache ${msg.meta.similarity}%` : (msg.meta.modelUsed === "offline" ? "Offline" : (msg.meta.modelTier === "deep" ? `Phân tích sâu • ${msg.meta.modelUsed}` : `Chế độ nhanh • ${msg.meta.modelUsed}`));
                     traceDet.innerHTML = `
                         <summary class="px-2.5 py-1.5 flex flex-wrap items-center gap-1.5 cursor-pointer select-none list-none">
                             <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full border font-bold ${eng.pill}">${eng.icon} ${escapeHtml(eng.label)}</span>
@@ -4521,6 +4525,12 @@
                 };
                 leftActs.appendChild(makePill("🔁 Bài tương tự", () => sendPrompt("Tạo 1 bài tương tự để mình luyện thêm")));
                 leftActs.appendChild(makePill("🧩 Đơn giản hơn", () => sendPrompt("Giải thích đơn giản hơn giúp mình")));
+                if (msg.userQueryRef) {
+                    leftActs.appendChild(makePill("🪜 Gợi ý 3 bước", () => sendPrompt(msg.userQueryRef, { bypassCache: true, ladder: true })));
+                    leftActs.appendChild(makePill("🔬 Giải thích sâu hơn", () => sendPrompt(msg.userQueryRef, { bypassCache: true, forceDeep: true })));
+                }
+                leftActs.appendChild(makePill("📝 Tạo 3 câu trắc nghiệm", () => genQuiz(msg)));
+                leftActs.appendChild(makePill("🗂️ Lưu flashcard", () => saveFlashcard(msg)));
                 if (msg.userQueryRef) {
                     const nextMode = (msg.meta?.pedagogyMode === "socratic") ? "detailed" : "socratic";
                     leftActs.appendChild(makePill(nextMode === "detailed" ? "📘 Xem chi tiết" : "💡 Gợi ý Socratic", () => {
@@ -4746,6 +4756,8 @@
             try {
                 // TẦNG 2: Route
                 let route = routeQueryRuleBased(cleanText, Boolean(attachment));
+            if (opts.forceDeep) route = { ...route, modelTier: "deep" };
+            ladderOnce = Boolean(opts.ladder);
                 if (!attachment && settings.llmRouter && getActiveApiKey()) {
                     setBusy(true, "Tầng 2: LLM Router đang phân loại…");
                     route = await maybeRefineRouteWithLLM(cleanText, route, controller.signal);
@@ -5515,7 +5527,7 @@
             });
         }
         function buildUserSnapshot() {
-            return { profile, stats, todos, mistakesMemory, feedbackLog: feedbackLog.slice(0, 50), surveyResult, miTriedMap, metrics, loop: getLoop(), messages: slimMessagesForSave() };
+            return { profile, stats, todos, mistakesMemory, feedbackLog: feedbackLog.slice(0, 50), surveyResult, miTriedMap, metrics, loop: getLoop(), notebook: getNb(), hints: getHints(), messages: slimMessagesForSave() };
         }
         function defaultUserLabel() {
             return `${profile.name ? profile.name + " • " : ""}${profile.grade || "Chưa nhập lớp"}${profile.goal ? " • " + profile.goal : ""}`;
@@ -5530,7 +5542,7 @@
             if (typeof isBusy !== "undefined" && isBusy) abortActiveRequest("user");
             [KEYS.PROFILE, KEYS.STATS, KEYS.TODOS, KEYS.MESSAGES, KEYS.SURVEY, KEYS.MI_TRIED, KEYS.CACHE, KEYS.FEEDBACK, KEYS.MISTAKES, KEYS.METRICS]
                 .forEach((k) => { try { localStorage.removeItem(k); } catch (e) {} });
-            try { sessionStorage.removeItem(KEYS.MESSAGES); localStorage.removeItem(LOOP_KEY); } catch (e) {}
+            try { sessionStorage.removeItem(KEYS.MESSAGES); localStorage.removeItem(LOOP_KEY); localStorage.removeItem(NB_KEY); localStorage.removeItem(HINT_KEY); } catch (e) {}
             location.reload();
         }
         function openUserDialog() {
@@ -5569,6 +5581,8 @@
                 if (d.metrics) localStorage.setItem(KEYS.METRICS, JSON.stringify(d.metrics));
                 if (d.surveyResult) localStorage.setItem(KEYS.SURVEY, JSON.stringify(d.surveyResult)); else localStorage.removeItem(KEYS.SURVEY);
                 localStorage.setItem(LOOP_KEY, JSON.stringify(d.loop || []));
+                localStorage.setItem(NB_KEY, JSON.stringify(d.notebook || {}));
+                localStorage.setItem(HINT_KEY, JSON.stringify(d.hints || []));
                 localStorage.removeItem(KEYS.CACHE);
                 sessionStorage.setItem(KEYS.MESSAGES, JSON.stringify(d.messages || []));
             } catch (e) { showToast("Không khôi phục được hồ sơ", "error"); return; }
@@ -5686,7 +5700,7 @@
             const cards = [["An – vẽ sơ đồ", "Vẽ hai đoạn đường, ghi 2 giờ và 1 giờ, gộp thành 120 km trong 3 giờ.", "Thấy ngay vì sao không phải 45", "Chậm khi bài nhiều dữ kiện"], ["Bình – công thức", "v = 2·v₁·v₂ / (v₁+v₂) = 2·30·60 / 90 = 40.", "Nhanh, gọn", "Chỉ đúng khi hai quãng bằng nhau"], ["Chi – thử số", "Giả sử mỗi chiều 60 km: đi 2 giờ, về 1 giờ, 120 km ÷ 3 giờ = 40.", "Hiểu bản chất, tự kiểm tra được", "Cần thêm bước tính"]].map((c) => `<div class="p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-xs space-y-1"><b>${c[0]}</b><p>${c[1]}</p><p>Mạnh: ${c[2]}</p><p>Dễ vướng: ${c[3]}</p></div>`).join("");
             document.getElementById("rp-body").innerHTML = `
                 <section class="space-y-2"><h3 class="font-extrabold">1. Một bài toán, ba người, ba cách</h3><p class="text-xs">Đi 60 km với 30 km/h, về 60 km với 60 km/h. Tốc độ trung bình? Đáp án: 40 km/h.</p><div class="grid sm:grid-cols-3 gap-2">${cards}</div></section>
-                <section class="space-y-2"><h3 class="font-extrabold">2. Cách nào hợp với cậu? (đo bằng kết quả làm bài)</h3>${loopTableHtml()}<button type="button" onclick="lpStart()" class="min-h-[44px] px-4 rounded-xl brand-gradient text-white font-bold text-xs">Thử 3 cách giải (khoảng 3 phút)</button></section>
+                <section class="space-y-2"><h3 class="font-extrabold">2. Cách nào hợp với cậu? (đo bằng kết quả làm bài)</h3>${loopTableHtml()}<p class="text-xs">${hintSummary()}</p><button type="button" onclick="lpStart()" class="min-h-[44px] px-4 rounded-xl brand-gradient text-white font-bold text-xs">Thử 3 cách giải (khoảng 3 phút)</button></section>
                 <section class="space-y-2"><h3 class="font-extrabold">3. Bối cảnh PISA 2025 (điểm trung bình quốc gia)</h3>${bars}<p class="text-[11px] opacity-70">Nguồn: OECD, PISA 2025 Results (Volume I). Đây là điểm trung bình của học sinh 15 tuổi, không phải điểm của riêng cậu. Kỳ này thi trên máy tính nên khó so trực tiếp với các kỳ trước. Bài trong app là bài luyện kiểu PISA, không phải điểm PISA.</p></section>
                 <section class="space-y-2"><h3 class="font-extrabold">4. Báo cáo cho giáo viên / phụ huynh</h3><button type="button" onclick="printReport()" class="min-h-[44px] px-4 rounded-xl border border-slate-300 dark:border-slate-600 font-bold text-xs">In / lưu PDF</button></section>`;
         }
@@ -5721,17 +5735,102 @@
             const row = (a, b) => `<tr><td style="padding:4px 10px 4px 0;font-weight:bold">${a}</td><td>${e(String(b || "Chưa có"))}</td></tr>`;
             const agg = loopAgg();
             const loop = Object.keys(agg).map((k) => `${LP_METHODS[k].name}: đúng ${agg[k].ok}/${agg[k].n}, TB ${(agg[k].sec / agg[k].n).toFixed(0)} giây`).join("<br>");
-            return `<h1 style="font-size:20px;margin:0 0 4px">Báo cáo học tập – Gemhihi</h1><div style="font-size:12px;color:#555;margin-bottom:12px">Ngày ${new Date().toLocaleDateString("vi-VN")}</div><table style="font-size:13px">${row("Tên", p.name)}${row("Lớp / trình độ", p.grade)}${row("Môn / mục tiêu", p.goal)}${row("Chương trình", p.curriculum)}${row("Thời gian học mỗi ngày", p.time)}${row("Phong cách (khảo sát)", sv && sv.displayValue)}${row("Thế mạnh tự chọn", sv && sv.mi && sv.mi.join(", "))}${row("Chủ đề đã học", stats.topics)}</table><h2 style="font-size:15px;margin:14px 0 4px">Cách học hiệu quả (đo bằng bài kiểm tra)</h2><div style="font-size:13px">${loop || "Chưa có dữ liệu."}</div><h2 style="font-size:15px;margin:14px 0 4px">Lỗi hay gặp</h2><div style="font-size:13px">${mistakesMemory.length ? mistakesMemory.slice(0, 8).map((m) => "• " + e(m.text)).join("<br>") : "Chưa ghi nhận."}</div><p style="font-size:11px;color:#666;margin-top:16px">Lưu ý: kết quả khảo sát phong cách học là gợi ý theo sở thích, chưa chứng minh được tác dụng làm tăng điểm. Dữ liệu bài kiểm tra còn ít nên chỉ mang tính tham khảo.</p>`;
+            return `<h1 style="font-size:20px;margin:0 0 4px">Báo cáo học tập – Gemhihi</h1><div style="font-size:12px;color:#555;margin-bottom:12px">Ngày ${new Date().toLocaleDateString("vi-VN")}</div><table style="font-size:13px">${row("Tên", p.name)}${row("Lớp / trình độ", p.grade)}${row("Môn / mục tiêu", p.goal)}${row("Chương trình", p.curriculum)}${row("Thời gian học mỗi ngày", p.time)}${row("Phong cách (khảo sát)", sv && sv.displayValue)}${row("Thế mạnh tự chọn", sv && sv.mi && sv.mi.join(", "))}${row("Chủ đề đã học", stats.topics)}${row("Mức tự lực (gợi ý)", hintSummary())}</table><h2 style="font-size:15px;margin:14px 0 4px">Cách học hiệu quả (đo bằng bài kiểm tra)</h2><div style="font-size:13px">${loop || "Chưa có dữ liệu."}</div><h2 style="font-size:15px;margin:14px 0 4px">Lỗi hay gặp</h2><div style="font-size:13px">${mistakesMemory.length ? mistakesMemory.slice(0, 8).map((m) => "• " + e(m.text)).join("<br>") : "Chưa ghi nhận."}</div><p style="font-size:11px;color:#666;margin-top:16px">Lưu ý: kết quả khảo sát phong cách học là gợi ý theo sở thích, chưa chứng minh được tác dụng làm tăng điểm. Dữ liệu bài kiểm tra còn ít nên chỉ mang tính tham khảo.</p>`;
         }
         function printReport() {
             document.getElementById("print-report").innerHTML = reportHtml();
             window.print();
         }
 
+        // ==========================================
+        // HỌC TƯƠNG TÁC: gợi ý 3 bước, trắc nghiệm, flashcard, sổ tay, gợi ý nhanh
+        // ==========================================
+        const NB_KEY = "gemhihi_notebook", HINT_KEY = "gemhihi_hints";
+        let ladderOnce = false, qz = null, nbTab = "cards";
+        const LADDER_INSTR = "\n\nĐỊNH DẠNG BẮT BUỘC cho câu trả lời này: chia đúng 3 phần, mỗi phần bắt đầu bằng một dòng riêng chỉ gồm thẻ [[G1]], [[G2]], [[G3]]. [[G1]] = chỉ gợi ý hướng tư duy, KHÔNG nêu công thức hay đáp án. [[G2]] = công thức hoặc mốc sự kiện cần dùng, vẫn KHÔNG nêu đáp án cuối. [[G3]] = lời giải đầy đủ kèm đáp án. Không viết gì trước [[G1]].";
+        function getNb() { try { const o = JSON.parse(localStorage.getItem(NB_KEY) || "{}"); return { cards: o.cards || [], wrong: o.wrong || [] }; } catch (e) { return { cards: [], wrong: [] }; } }
+        function setNb(o) { try { localStorage.setItem(NB_KEY, JSON.stringify({ cards: o.cards.slice(0, 200), wrong: o.wrong.slice(0, 200) })); return true; } catch (e) { showToast("Bộ nhớ trình duyệt đã đầy", "error"); return false; } }
+        function getHints() { try { const a = JSON.parse(localStorage.getItem(HINT_KEY) || "[]"); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
+        function trackHint(level) { try { const a = getHints(); a.push({ at: Date.now(), level }); localStorage.setItem(HINT_KEY, JSON.stringify(a.slice(-300))); } catch (e) {} }
+        function hintSummary() {
+            const a = getHints(); if (!a.length) return "Chưa có dữ liệu gợi ý.";
+            const n = a.filter((x) => x.level === 3).length;
+            return `Đã mở gợi ý ${a.length} lần; ${n} lần phải xem lời giải đầy đủ (${Math.round((n / a.length) * 100)}%). Ít phải xem lời giải đầy đủ nghĩa là em tự nghĩ được nhiều hơn.`;
+        }
+        function renderMessageContent(raw) { const t = String(raw || ""); return t.includes("[[G1]]") ? renderLadder(t) : renderMessageContentBase(t); }
+        function renderLadder(t) {
+            const parts = t.split(/\[\[G[123]\]\]/), titles = ["Gợi ý 1 • hướng tư duy", "Gợi ý 2 • công thức / mốc cần nhớ", "Lời giải đầy đủ"];
+            const intro = parts[0].trim();
+            return (intro ? renderMessageContentBase(intro) : "") + `<div class="ladder space-y-2 mt-2" data-level="0">${[1, 2, 3].map((i) => `<div data-p="${i}" class="hidden p-3 rounded-xl border border-indigo-200 dark:border-indigo-500/40 bg-indigo-50/60 dark:bg-indigo-500/10"><div class="text-[11px] font-bold mb-1 text-indigo-700 dark:text-indigo-300">${titles[i - 1]}</div>${renderMessageContentBase((parts[i] || "").trim())}</div>`).join("")}<button type="button" onclick="ladderNext(this)" class="min-h-[40px] px-3 rounded-xl brand-gradient text-white font-bold text-xs">🪜 Xem gợi ý 1 (hướng tư duy)</button></div>`;
+        }
+        function ladderNext(btn) {
+            const c = btn.closest(".ladder"), lv = Number(c.dataset.level) + 1;
+            const p = c.querySelector(`[data-p="${lv}"]`); if (p) p.classList.remove("hidden");
+            c.dataset.level = lv; trackHint(lv);
+            if (lv >= 3) btn.remove(); else btn.textContent = lv === 1 ? "🪜 Xem gợi ý 2 (công thức / mốc)" : "🪜 Xem lời giải đầy đủ";
+        }
+        function saveFlashcard(msg) {
+            const nb = getNb(); const a = String(msg.text || "").replace(/\[\[G[123]\]\]/g, "\n").replace(/[*#`]/g, "").trim();
+            nb.cards.unshift({ id: "c" + Date.now(), q: msg.userQueryRef || "Câu hỏi đã lưu", a: a.slice(0, 800), at: Date.now() });
+            if (setNb(nb)) showToast("Đã lưu vào sổ tay");
+        }
+        async function genQuiz(msg) {
+            if (!getActiveApiKey()) { showToast("Cần kết nối AI để tạo câu hỏi", "error"); return; }
+            const d = document.getElementById("qz-dialog"), box = document.getElementById("qz-body");
+            box.innerHTML = `<p class="text-sm">Đang tạo 3 câu trắc nghiệm…</p>`; if (!d.open) d.showModal();
+            const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), 45000);
+            try {
+                const model = (settings.deepModel || settings.fastModel || DEFAULT_FAST_MODEL).trim();
+                const prompt = `Dựa CHỈ vào nội dung bài giải thích dưới đây, tạo đúng 3 câu trắc nghiệm tiếng Việt, mỗi câu 4 lựa chọn, đúng 1 đáp án, mỗi lựa chọn sai phải hợp lý. Không bịa thêm kiến thức ngoài nội dung. Trả về JSON thuần: {"questions":[{"q":"","options":["","","",""],"answer":0,"explain":""}]}, trong đó answer là chỉ số 0-3 của đáp án đúng.\n\nNỘI DUNG:\n${String(msg.text || "").slice(0, 4000)}`;
+                const res = await geminiRequest(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, { signal: ctl.signal, body: JSON.stringify({ contents: [{ role: "user", parts: [{ text: prompt }] }], generationConfig: { temperature: 0.4, maxOutputTokens: 2048, responseMimeType: "application/json" } }) });
+                if (!res.ok) throw new Error(await geminiErrorMessage(res));
+                const data = await res.json();
+                const txt = (data?.candidates?.[0]?.content?.parts || []).map((p) => p.text || "").join("").replace(/```json|```/g, "").trim();
+                const qs = (JSON.parse(txt).questions || []).filter((x) => x && x.q && Array.isArray(x.options) && x.options.length === 4 && Number.isInteger(x.answer) && x.answer >= 0 && x.answer < 4).slice(0, 3);
+                if (!qs.length) throw new Error("AI trả về câu hỏi không hợp lệ");
+                qz = { qs, i: 0, score: 0, done: false }; qzRender();
+            } catch (e) {
+                box.innerHTML = `<p class="text-sm text-rose-600 dark:text-rose-400">Không tạo được câu hỏi: ${escapeHtml(e.name === "AbortError" ? "hết thời gian chờ" : e.message || "lỗi")}. Hãy thử lại.</p>`;
+            } finally { clearTimeout(timer); }
+        }
+        function qzRender() {
+            const box = document.getElementById("qz-body");
+            if (qz.i >= qz.qs.length) { box.innerHTML = `<h2 class="text-base font-extrabold">Kết quả: ${qz.score}/${qz.qs.length}</h2><p class="text-xs">Câu làm sai đã được lưu vào Sổ tay để ôn lại.</p><button type="button" onclick="document.getElementById('qz-dialog').close()" class="min-h-[44px] px-4 rounded-xl brand-gradient text-white font-bold text-xs">Xong</button>`; return; }
+            const q = qz.qs[qz.i];
+            box.innerHTML = `<div class="text-[11px] font-bold text-indigo-600 dark:text-indigo-300">CÂU ${qz.i + 1}/${qz.qs.length}</div><p class="font-bold text-sm">${escapeHtml(q.q)}</p><div id="qz-opts" class="space-y-2">${q.options.map((t, k) => `<button type="button" onclick="qzPick(${k})" class="w-full text-left min-h-[44px] px-3 rounded-xl border border-slate-300 dark:border-slate-600 font-semibold text-sm">${escapeHtml(String(t))}</button>`).join("")}</div><div id="qz-fb"></div><p class="text-[11px] opacity-70">Câu hỏi do AI tạo, hãy đối chiếu SGK nếu thấy nghi ngờ.</p>`;
+        }
+        function qzPick(k) {
+            const q = qz.qs[qz.i], ok = k === q.answer;
+            document.querySelectorAll("#qz-opts button").forEach((b, i) => { b.disabled = true; if (i === q.answer) b.classList.add("bg-emerald-100", "dark:bg-emerald-500/25", "border-emerald-500"); else if (i === k) b.classList.add("bg-rose-100", "dark:bg-rose-500/25", "border-rose-500"); });
+            if (ok) qz.score++; else { const nb = getNb(); nb.wrong.unshift({ id: "w" + Date.now(), q: q.q, options: q.options, answer: q.answer, explain: q.explain || "", at: Date.now() }); setNb(nb); }
+            document.getElementById("qz-fb").innerHTML = `<p class="text-sm font-bold ${ok ? "text-emerald-600" : "text-rose-600"}">${ok ? "Chính xác!" : "Chưa đúng."}</p><p class="text-xs">${escapeHtml(q.explain || "")}</p><button type="button" onclick="qz.i++;qzRender()" class="min-h-[40px] px-3 rounded-xl brand-gradient text-white font-bold text-xs mt-1">${qz.i + 1 >= qz.qs.length ? "Xem kết quả" : "Câu tiếp"}</button>`;
+        }
+        function openNotebook(tab) { nbTab = tab || nbTab; renderNotebook(); const d = document.getElementById("nb-dialog"); if (!d.open) d.showModal(); }
+        function renderNotebook() {
+            const nb = getNb(), tabBtn = (t, l) => `<button type="button" onclick="openNotebook('${t}')" class="min-h-[40px] px-3 rounded-xl font-bold text-xs ${nbTab === t ? "brand-gradient text-white" : "border border-slate-300 dark:border-slate-600"}">${l}</button>`;
+            const list = nbTab === "cards"
+                ? (nb.cards.length ? nb.cards.map((c) => `<details class="p-3 rounded-xl border border-slate-200 dark:border-slate-700"><summary class="font-bold text-xs cursor-pointer">${escapeHtml(c.q.slice(0, 120))}</summary><div class="text-xs mt-2 whitespace-pre-wrap">${escapeHtml(c.a)}</div><button type="button" onclick="nbDel('cards','${c.id}')" class="mt-2 text-[11px] font-bold text-rose-600">Xóa</button></details>`).join("") : `<p class="text-xs opacity-70">Chưa có thẻ nào. Bấm “Lưu flashcard” dưới câu trả lời của AI.</p>`)
+                : (nb.wrong.length ? nb.wrong.map((w) => `<details class="p-3 rounded-xl border border-slate-200 dark:border-slate-700"><summary class="font-bold text-xs cursor-pointer">${escapeHtml(w.q)}</summary><div class="text-xs mt-2 space-y-1"><div>Đáp án đúng: <b>${escapeHtml(String(w.options[w.answer]))}</b></div><div>${escapeHtml(w.explain)}</div></div><button type="button" onclick="nbDel('wrong','${w.id}')" class="mt-2 text-[11px] font-bold text-rose-600">Xóa</button></details>`).join("") : `<p class="text-xs opacity-70">Chưa có câu làm sai.</p>`);
+            document.getElementById("nb-body").innerHTML = `<div class="flex gap-2">${tabBtn("cards", `Thẻ ghi nhớ (${nb.cards.length})`)}${tabBtn("wrong", `Câu làm sai (${nb.wrong.length})`)}</div><div class="space-y-2">${list}</div>`;
+        }
+        function nbDel(kind, id) { const nb = getNb(); nb[kind] = nb[kind].filter((x) => x.id !== id); setNb(nb); renderNotebook(); }
+        function initLearnUI() {
+            const input = document.getElementById("chat-input"), form = input && input.closest("form");
+            const tpl = [["📖 Giải theo SGK", "Giải theo cách trình bày trong SGK Việt Nam (chương trình GDPT 2018), có các bước rõ ràng: "], ["✍️ Chấm tự luận", "Hãy chấm bài tự luận sau theo thang điểm 10, nêu từng ý đúng hoặc thiếu và điểm ước lượng cho từng ý (chỉ là ước lượng tham khảo):\n"], ["🧠 Rút gọn học thuộc", "Rút gọn nội dung sau thành các ý ngắn dễ học thuộc, kèm mẹo nhớ: "], ["🔍 Lỗi sai từ ảnh", "Hãy xem ảnh bài làm của mình (dán ảnh bằng Ctrl+V), chỉ ra từng lỗi sai và giải thích vì sao sai: "]];
+            if (form) {
+                form.insertAdjacentHTML("beforebegin", `<div id="quick-tpl" class="flex gap-1.5 overflow-x-auto pb-1">${tpl.map((t, i) => `<button type="button" data-i="${i}" class="shrink-0 px-3 min-h-[34px] rounded-full text-[11px] font-bold border border-slate-300 dark:border-slate-600">${t[0]}</button>`).join("")}</div>`);
+                document.getElementById("quick-tpl").onclick = (e) => { const b = e.target.closest("button"); if (!b) return; input.value = tpl[b.dataset.i][1]; if (typeof autoResizeInput === "function") autoResizeInput(input); input.focus(); };
+            }
+            const w = document.getElementById("welcome-screen");
+            const cards = [["➗ Toán chứng minh", "Chứng minh: với mọi a, b dương thì (a+b)/2 ≥ √(ab). Gợi ý từng bước giúp mình."], ["📖 Văn phân tích", "Phân tích bài thơ Đồng chí của Chính Hữu theo bố cục: nội dung, nghệ thuật, ý nghĩa."], ["🏛️ Sử mốc thời gian", "Tóm tắt diễn biến và ý nghĩa trận Bạch Đằng năm 938 theo mốc thời gian."], ["🌏 Địa lý", "Giải thích vì sao khí hậu Việt Nam phân hóa theo chiều Bắc - Nam và Đông - Tây."], ["🌱 Sinh học", "Giải thích quá trình quang hợp và các yếu tố ảnh hưởng, kèm một bài tập thường gặp."], ["🔤 Anh sửa ngữ pháp", "Sửa ngữ pháp và giải thích lỗi: 'She don't like going to school on Sundays because she have too much homework.'"]];
+            if (w) { w.insertAdjacentHTML("beforeend", `<div class="grid grid-cols-2 sm:grid-cols-3 gap-2">${cards.map((c, i) => `<button type="button" data-i="${i}" class="min-h-[52px] px-3 rounded-2xl border border-slate-200 dark:border-slate-700 bg-white/70 dark:bg-slate-800/60 font-bold text-xs text-left">${c[0]}</button>`).join("")}</div>`); w.lastElementChild.onclick = (e) => { const b = e.target.closest("button"); if (b) sendPrompt(cards[b.dataset.i][1]); }; }
+        }
+
         window.addEventListener("DOMContentLoaded", () => {
             loadState();
             updatePomodoroUI();
             initOnboarding();
+            initLearnUI();
         });
     </script>
 </body>
