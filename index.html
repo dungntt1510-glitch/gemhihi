@@ -4047,7 +4047,7 @@
             let chosenModel = (settings.cascading && route.modelTier === "deep") ? deepModel : fastModel;
             const useSearchTool = Boolean(settings.webSearch && route.needsSearch && !attachment);
 
-            const sysInstr = buildDynamicSystemInstruction(pMode, ragHits, route, attachment) + (ladderOnce ? LADDER_INSTR : "") + spatialInstr(spatialOnce);
+            const sysInstr = buildDynamicSystemInstruction(pMode, ragHits, route, attachment) + (ladderOnce ? LADDER_INSTR : "") + spatialInstr(spatialOnce) + exploreInstr();
             ladderOnce = false; spatialOnce = false;
             const contents = buildGeminiContents(userPrompt, attachment);
 
@@ -5470,7 +5470,7 @@
                 <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">Kết quả giúp <strong>Gemhihi</strong> cá nhân hóa cách giảng và tự động lọc 3 thế mạnh trong mục <strong>8 loại hình trí thông minh</strong>.</p>
                 <div class="space-y-3"><h3 class="font-extrabold text-sm text-indigo-700 dark:text-indigo-300">1. Kênh tiếp thu (VARK)</h3>${LSV.map(([q, os], i) => `<div class="space-y-1.5"><div class="font-semibold text-xs sm:text-[13px]">${i + 1}. ${escapeHtml(q)}</div><div class="grid grid-cols-1 gap-1.5">${os.map((o, j) => radioRow(`v${i}`, j, o)).join("")}</div></div>`).join("")}</div>
                 <div class="space-y-3 pt-2 border-t border-slate-200 dark:border-slate-700"><h3 class="font-extrabold text-sm text-purple-700 dark:text-purple-300">2. Xu hướng tính cách học (MBTI tham khảo)</h3>${LSM.map(([q, os], i) => `<div class="space-y-1.5"><div class="font-semibold text-xs sm:text-[13px]">${i + 1}. ${escapeHtml(q)}</div><div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">${os.map((o, j) => radioRow(`m${i}`, j, o)).join("")}</div></div>`).join("")}</div>
-                <div class="space-y-2.5 pt-2 border-t border-slate-200 dark:border-slate-700"><h3 class="font-extrabold text-sm text-emerald-700 dark:text-emerald-300">3. Chọn đúng 3 thế mạnh nổi bật nhất</h3><div class="grid grid-cols-2 sm:grid-cols-4 gap-2">${LSI.map((name) => `<label class="flex items-center gap-2 p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 hover:border-emerald-400 cursor-pointer text-xs font-semibold min-h-[44px]"><input type="checkbox" name="mi" value="${escapeHtml(name)}" class="accent-emerald-600 w-4 h-4 shrink-0"><span>${escapeHtml(name)}</span></label>`).join("")}</div><p id="ls-mi-hint" class="text-[11px] text-slate-500">Đã chọn: 0/3 thế mạnh.</p></div>
+                <div class="space-y-2.5 pt-2 border-t border-slate-200 dark:border-slate-700"><h3 class="font-extrabold text-sm text-emerald-700 dark:text-emerald-300">3. Em hay làm gì tự nhiên nhất? (chọn tối đa 3)</h3><div class="grid grid-cols-1 sm:grid-cols-2 gap-2">${LSI.map((name) => `<label class="flex items-start gap-2 p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 hover:border-emerald-400 cursor-pointer text-xs min-h-[44px]"><input type="checkbox" name="mi" value="${escapeHtml(name)}" class="accent-emerald-600 w-4 h-4 shrink-0 mt-0.5"><span><b>${escapeHtml(name)}</b><br><span class="opacity-70">${escapeHtml(MI_HINTS[name] || "")}</span></span></label>`).join("")}<label class="sm:col-span-2 flex items-start gap-2 p-2.5 rounded-xl border-2 border-dashed border-emerald-300 dark:border-emerald-500/50 cursor-pointer text-xs min-h-[44px]"><input type="checkbox" name="mi-unsure" value="1" class="accent-emerald-600 w-4 h-4 shrink-0 mt-0.5"><span><b>Mình chưa chắc</b><br><span class="opacity-70">Không sao! Gemhihi sẽ cho em thử nhiều cách và dựa vào kết quả làm bài để gợi ý.</span></span></label></div><p id="ls-mi-hint" class="text-[11px] text-slate-500">Đã chọn: 0/3 thế mạnh.</p></div>
                 <div class="space-y-3 pt-2 border-t border-slate-200 dark:border-slate-700"><h3 class="font-extrabold text-sm text-amber-700 dark:text-amber-300">4. Suy luận nhanh (2 câu)</h3>${LSP.map((item, i) => `<div class="space-y-1.5"><div class="font-semibold text-xs sm:text-[13px]">${i + 1}. ${escapeHtml(item.q)}</div><div class="grid grid-cols-1 gap-1.5">${item.opts.map((o, j) => radioRow(`p${i}`, j, o)).join("")}</div></div>`).join("")}</div>
                 <p id="ls-err" class="hidden text-xs font-bold text-rose-600 dark:text-rose-400 bg-rose-50 dark:bg-rose-500/15 px-3 py-2 rounded-xl border border-rose-200 dark:border-rose-500/30"></p>
                 <div class="flex flex-col sm:flex-row gap-2 pt-1">
@@ -5483,8 +5483,13 @@
                 cb.addEventListener("change", () => {
                     const checked = form.querySelectorAll('input[name="mi"]:checked');
                     if (checked.length > 3) { cb.checked = false; return; }
+                    if (cb.checked) form.querySelector('input[name="mi-unsure"]').checked = false;
                     document.getElementById("ls-mi-hint").textContent = `Đã chọn: ${checked.length}/3 thế mạnh.`;
                 });
+            });
+            form.querySelector('input[name="mi-unsure"]').addEventListener("change", (e) => {
+                if (e.target.checked) form.querySelectorAll('input[name="mi"]').forEach((c) => { c.checked = false; });
+                document.getElementById("ls-mi-hint").textContent = e.target.checked ? "Đã chọn: mình chưa chắc (app sẽ giúp em khám phá)." : "Đã chọn: 0/3 thế mạnh.";
             });
             form.addEventListener("submit", (e) => {
                 e.preventDefault();
@@ -5495,11 +5500,12 @@
                 let mb = "";
                 for (let i = 0; i < LSM.length; i++) { const c = form.querySelector(`input[name="m${i}"]:checked`); if (!c) { err.textContent = "Bạn hãy trả lời hết phần 2 nhé!"; err.classList.remove("hidden"); return; } mb += letters[i][Number(c.value)]; }
                 const mi = [...form.querySelectorAll('input[name="mi"]:checked')].map((x) => x.value);
-                if (mi.length !== 3) { err.textContent = "Hãy chọn đúng 3 thế mạnh ở phần 3 nhé!"; err.classList.remove("hidden"); return; }
+                const unsure = Boolean(form.querySelector('input[name="mi-unsure"]:checked'));
+                if (!unsure && (mi.length < 1 || mi.length > 3)) { err.textContent = "Hãy chọn 1–3 thế mạnh, hoặc chọn “Mình chưa chắc” ở phần 3 nhé!"; err.classList.remove("hidden"); return; }
                 let p = 0; const pa = [];
                 for (let i = 0; i < LSP.length; i++) { const c = form.querySelector(`input[name="p${i}"]:checked`); if (!c) { err.textContent = "Bạn hãy chọn cả 2 câu suy luận ở phần 4 nhé!"; err.classList.remove("hidden"); return; } const val = Number(c.value); pa.push(val); if (val === LSP[i].a) p++; }
                 const topNames = getTopVarkIndices(v).map((i) => VARK_LABELS[i]).join(" & ");
-                const res = { v, mb, mi, p, pa, displayValue: `Ưu tiên ${topNames} • Thế mạnh: ${mi.join(", ")}`, at: Date.now() };
+                const res = { v, mb, mi, unsure, p, pa, displayValue: `Ưu tiên ${topNames} • Thế mạnh: ${unsure ? "chưa xác định (đang khám phá)" : mi.join(", ")}`, at: Date.now() };
                 surveyResult = res;
                 try { localStorage.setItem(KEYS.SURVEY, JSON.stringify(res)); } catch (ex) {}
                 syncSurveyOption();
@@ -5526,7 +5532,7 @@
                 <div class="p-4 rounded-2xl bg-gradient-to-br from-indigo-50 to-purple-50 dark:from-indigo-500/15 dark:to-purple-500/15 border border-indigo-200/80 dark:border-indigo-500/30 space-y-2">
                     <div class="text-xs font-bold text-indigo-600 dark:text-indigo-300 uppercase">Hồ sơ học tập của cậu</div>
                     <div class="text-base font-extrabold">Ưu tiên: ${escapeHtml(topNames)} • Xu hướng: ${escapeHtml(res.mb || "-")} • Suy luận: ${res.p ?? 0}/2</div>
-                    <div class="flex flex-wrap gap-1.5 pt-1">${(res.mi || []).map((m) => `<span class="px-2.5 py-1 rounded-full bg-white dark:bg-slate-800 border border-indigo-200 dark:border-slate-600 text-xs font-bold text-indigo-700 dark:text-indigo-300">⭐ ${escapeHtml(m)}</span>`).join("")}</div>
+                    <div class="flex flex-wrap gap-1.5 pt-1">${res.unsure ? `<span class="px-2.5 py-1 rounded-full bg-white dark:bg-slate-800 border border-dashed border-indigo-300 text-xs font-bold text-indigo-700 dark:text-indigo-300">🔎 Chưa xác định, đang khám phá</span>` : ""}${(res.mi || []).map((m) => `<span class="px-2.5 py-1 rounded-full bg-white dark:bg-slate-800 border border-indigo-200 dark:border-slate-600 text-xs font-bold text-indigo-700 dark:text-indigo-300">⭐ ${escapeHtml(m)}</span>`).join("")}</div>
                 </div>
                 <div class="space-y-2"><h3 class="font-extrabold text-sm">Điểm 4 kênh VARK</h3>${bars}</div>
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">${LS_TIPS.map(([t, d], i) => `<div class="p-3 rounded-xl border text-xs ${topIdx.includes(i) ? "border-indigo-400 bg-indigo-50/70 dark:bg-indigo-500/15" : "border-slate-200 dark:border-slate-700"}"><div class="font-bold">${escapeHtml(t)}</div><div class="mt-1 text-slate-600 dark:text-slate-300 leading-snug">${escapeHtml(d)}</div></div>`).join("")}</div>
@@ -5741,7 +5747,7 @@
             const cards = [["An – vẽ sơ đồ", "Vẽ hai đoạn đường, ghi 2 giờ và 1 giờ, gộp thành 120 km trong 3 giờ.", "Thấy ngay vì sao không phải 45", "Chậm khi bài nhiều dữ kiện"], ["Bình – công thức", "v = 2·v₁·v₂ / (v₁+v₂) = 2·30·60 / 90 = 40.", "Nhanh, gọn", "Chỉ đúng khi hai quãng bằng nhau"], ["Chi – thử số", "Giả sử mỗi chiều 60 km: đi 2 giờ, về 1 giờ, 120 km ÷ 3 giờ = 40.", "Hiểu bản chất, tự kiểm tra được", "Cần thêm bước tính"]].map((c) => `<div class="p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-xs space-y-1"><b>${c[0]}</b><p>${c[1]}</p><p>Mạnh: ${c[2]}</p><p>Dễ vướng: ${c[3]}</p></div>`).join("");
             document.getElementById("rp-body").innerHTML = `
                 <section class="space-y-2"><h3 class="font-extrabold">1. Một bài toán, ba người, ba cách</h3><p class="text-xs">Đi 60 km với 30 km/h, về 60 km với 60 km/h. Tốc độ trung bình? Đáp án: 40 km/h.</p><div class="grid sm:grid-cols-3 gap-2">${cards}</div></section>
-                <section class="space-y-2"><h3 class="font-extrabold">2. Cách nào hợp với cậu? (đo bằng kết quả làm bài)</h3>${loopTableHtml()}<p class="text-xs">${hintSummary()}</p><button type="button" onclick="lpStart()" class="min-h-[44px] px-4 rounded-xl brand-gradient text-white font-bold text-xs">Thử 3 cách giải (khoảng 3 phút)</button></section>
+                <section class="space-y-2"><h3 class="font-extrabold">2. Cách nào hợp với cậu? (đo bằng kết quả làm bài)</h3>${loopTableHtml()}<p class="text-xs font-bold">${behaviorInsight()}</p><p class="text-xs">${hintSummary()}</p><button type="button" onclick="lpStart()" class="min-h-[44px] px-4 rounded-xl brand-gradient text-white font-bold text-xs">Thử 3 cách giải (khoảng 3 phút)</button></section>
                 <section class="space-y-2"><h3 class="font-extrabold">3. Bối cảnh PISA 2025 (điểm trung bình quốc gia)</h3>${bars}<p class="text-[11px] opacity-70">Nguồn: OECD, PISA 2025 Results (Volume I). Đây là điểm trung bình của học sinh 15 tuổi, không phải điểm của riêng cậu. Kỳ này thi trên máy tính nên khó so trực tiếp với các kỳ trước. Bài trong app là bài luyện kiểu PISA, không phải điểm PISA.</p></section>
                 <section class="space-y-2"><h3 class="font-extrabold">4. Báo cáo cho giáo viên / phụ huynh</h3><button type="button" onclick="printReport()" class="min-h-[44px] px-4 rounded-xl border border-slate-300 dark:border-slate-600 font-bold text-xs">In / lưu PDF</button></section>`;
         }
@@ -5755,7 +5761,7 @@
             if (lp.i >= 3) {
                 const s = { at: Date.now(), items: lp.items };
                 try { const a = getLoop(); a.push(s); localStorage.setItem(LOOP_KEY, JSON.stringify(a.slice(-30))); } catch (e) {}
-                box.innerHTML = `<h2 class="text-base font-extrabold">Kết quả lượt này</h2>${lp.items.map((it) => `<div class="text-xs py-1 border-b border-slate-200 dark:border-slate-700">${LP_METHODS[it.m].name}: ${it.ok ? "đúng" : "sai"} • ${it.sec} giây</div>`).join("")}<h3 class="font-extrabold pt-2">Tích lũy</h3>${loopTableHtml()}<p class="text-[11px] opacity-70">Thứ tự cách học và câu hỏi được xáo ngẫu nhiên để giảm ảnh hưởng của việc làm quen dần.</p><button type="button" onclick="document.getElementById('lp-dialog').close();openReportDialog()" class="min-h-[44px] px-4 rounded-xl brand-gradient text-white font-bold text-xs">Xem báo cáo</button>`;
+                box.innerHTML = `<h2 class="text-base font-extrabold">Kết quả lượt này</h2>${lp.items.map((it) => `<div class="text-xs py-1 border-b border-slate-200 dark:border-slate-700">${LP_METHODS[it.m].name}: ${it.ok ? "đúng" : "sai"} • ${it.sec} giây</div>`).join("")}<h3 class="font-extrabold pt-2">Tích lũy</h3>${loopTableHtml()}<p class="text-xs font-bold">${behaviorInsight()}</p><p class="text-[11px] opacity-70">Thứ tự cách học và câu hỏi được xáo ngẫu nhiên để giảm ảnh hưởng của việc làm quen dần.</p><button type="button" onclick="document.getElementById('lp-dialog').close();openReportDialog()" class="min-h-[44px] px-4 rounded-xl brand-gradient text-white font-bold text-xs">Xem báo cáo</button>`;
                 lp = null; return;
             }
             const m = lp.order[lp.i], q = lp.qs[lp.i];
@@ -5776,7 +5782,7 @@
             const row = (a, b) => `<tr><td style="padding:4px 10px 4px 0;font-weight:bold">${a}</td><td>${e(String(b || "Chưa có"))}</td></tr>`;
             const agg = loopAgg();
             const loop = Object.keys(agg).map((k) => `${LP_METHODS[k].name}: đúng ${agg[k].ok}/${agg[k].n}, TB ${(agg[k].sec / agg[k].n).toFixed(0)} giây`).join("<br>");
-            return `<h1 style="font-size:20px;margin:0 0 4px">Báo cáo học tập – Gemhihi</h1><div style="font-size:12px;color:#555;margin-bottom:12px">Ngày ${new Date().toLocaleDateString("vi-VN")}</div><table style="font-size:13px">${row("Tên", p.name)}${row("Lớp / trình độ", p.grade)}${row("Môn / mục tiêu", p.goal)}${row("Chương trình", p.curriculum)}${row("Thời gian học mỗi ngày", p.time)}${row("Phong cách (khảo sát)", sv && sv.displayValue)}${row("Thế mạnh tự chọn", sv && sv.mi && sv.mi.join(", "))}${row("Chủ đề đã học", stats.topics)}${row("Mức tự lực (gợi ý)", hintSummary())}</table><h2 style="font-size:15px;margin:14px 0 4px">Cách học hiệu quả (đo bằng bài kiểm tra)</h2><div style="font-size:13px">${loop || "Chưa có dữ liệu."}</div><h2 style="font-size:15px;margin:14px 0 4px">Lỗi hay gặp</h2><div style="font-size:13px">${mistakesMemory.length ? mistakesMemory.slice(0, 8).map((m) => "• " + e(m.text)).join("<br>") : "Chưa ghi nhận."}</div><p style="font-size:11px;color:#666;margin-top:16px">Lưu ý: kết quả khảo sát phong cách học là gợi ý theo sở thích, chưa chứng minh được tác dụng làm tăng điểm. Dữ liệu bài kiểm tra còn ít nên chỉ mang tính tham khảo.</p>`;
+            return `<h1 style="font-size:20px;margin:0 0 4px">Báo cáo học tập – Gemhihi</h1><div style="font-size:12px;color:#555;margin-bottom:12px">Ngày ${new Date().toLocaleDateString("vi-VN")}</div><table style="font-size:13px">${row("Tên", p.name)}${row("Lớp / trình độ", p.grade)}${row("Môn / mục tiêu", p.goal)}${row("Chương trình", p.curriculum)}${row("Thời gian học mỗi ngày", p.time)}${row("Phong cách (khảo sát)", sv && sv.displayValue)}${row("Thế mạnh tự chọn", sv && sv.mi && sv.mi.join(", "))}${row("Chủ đề đã học", stats.topics)}${row("Mức tự lực (gợi ý)", hintSummary())}${row("Đối chiếu tự khai và làm bài", behaviorInsight())}</table><h2 style="font-size:15px;margin:14px 0 4px">Cách học hiệu quả (đo bằng bài kiểm tra)</h2><div style="font-size:13px">${loop || "Chưa có dữ liệu."}</div><h2 style="font-size:15px;margin:14px 0 4px">Lỗi hay gặp</h2><div style="font-size:13px">${mistakesMemory.length ? mistakesMemory.slice(0, 8).map((m) => "• " + e(m.text)).join("<br>") : "Chưa ghi nhận."}</div><p style="font-size:11px;color:#666;margin-top:16px">Lưu ý: kết quả khảo sát phong cách học là gợi ý theo sở thích, chưa chứng minh được tác dụng làm tăng điểm. Dữ liệu bài kiểm tra còn ít nên chỉ mang tính tham khảo.</p>`;
         }
         function printReport() {
             document.getElementById("print-report").innerHTML = reportHtml();
@@ -5875,6 +5881,30 @@
             const w = document.getElementById("welcome-screen");
             const cards = [["➗ Toán chứng minh", "Chứng minh: với mọi a, b dương thì (a+b)/2 ≥ √(ab). Gợi ý từng bước giúp mình."], ["📖 Văn phân tích", "Phân tích bài thơ Đồng chí của Chính Hữu theo bố cục: nội dung, nghệ thuật, ý nghĩa."], ["🏛️ Sử mốc thời gian", "Tóm tắt diễn biến và ý nghĩa trận Bạch Đằng năm 938 theo mốc thời gian."], ["🌏 Địa lý", "Giải thích vì sao khí hậu Việt Nam phân hóa theo chiều Bắc - Nam và Đông - Tây."], ["🌱 Sinh học", "Giải thích quá trình quang hợp và các yếu tố ảnh hưởng, kèm một bài tập thường gặp."], ["🔤 Anh sửa ngữ pháp", "Sửa ngữ pháp và giải thích lỗi: 'She don't like going to school on Sundays because she have too much homework.'"]];
             if (w) { w.insertAdjacentHTML("beforeend", `<div class="grid grid-cols-2 sm:grid-cols-3 gap-2">${cards.map((c, i) => `<button type="button" data-i="${i}" class="min-h-[52px] px-3 rounded-2xl border border-slate-200 dark:border-slate-700 bg-white/70 dark:bg-slate-800/60 font-bold text-xs text-left">${c[0]}</button>`).join("")}</div>`); w.lastElementChild.onclick = (e) => { const b = e.target.closest("button"); if (b) sendPrompt(cards[b.dataset.i][1]); }; }
+        }
+
+        // ==========================================
+        // ĐỐI CHIẾU TỰ KHAI VỚI KẾT QUẢ LÀM BÀI & CHẾ ĐỘ KHÁM PHÁ
+        // ==========================================
+        const MI_HINTS = { "Ngôn ngữ": "thích đọc, viết, kể chuyện", "Logic – toán": "thích tính toán, tìm quy luật, giải đố", "Không gian": "thích vẽ, xem sơ đồ, hình dung hình khối", "Vận động": "học tốt khi tự tay làm, thí nghiệm", "Âm nhạc": "nhớ nhanh nhờ giai điệu, nhịp điệu", "Giao tiếp": "thích thảo luận, giảng lại cho bạn", "Nội tâm": "thích tự suy nghĩ, đặt mục tiêu riêng", "Thiên nhiên": "thích quan sát, phân loại cây, con vật" };
+        function declaredMethods() {
+            const sv = surveyResult; if (!sv || sv.unsure) return [];
+            const out = new Set(), v = Array.isArray(sv.v) ? sv.v : [];
+            if (v.length === 4 && new Set(v).size > 1) { const mx = Math.max(...v); if (v[0] === mx) out.add("diagram"); if (v[2] === mx) out.add("formula"); if (v[3] === mx) out.add("trial"); }
+            (sv.mi || []).forEach((x) => { if (/không gian/i.test(x)) out.add("diagram"); if (/logic/i.test(x)) out.add("formula"); if (/vận động/i.test(x)) out.add("trial"); });
+            return [...out];
+        }
+        function behaviorInsight() {
+            const agg = loopAgg(), keys = Object.keys(agg).filter((k) => agg[k].n >= 2), sv = surveyResult;
+            if (!keys.length) return sv && sv.unsure ? "Em chưa chắc thế mạnh của mình, nên hãy làm vài lượt “Thử 3 cách giải” để app tìm cách hợp với em." : "Chưa đủ dữ liệu làm bài để đối chiếu, hãy làm thêm vài lượt “Thử 3 cách giải”.";
+            const rows = keys.map((k) => ({ k, acc: agg[k].ok / agg[k].n, avg: agg[k].sec / agg[k].n })).sort((a, b) => b.acc - a.acc || a.avg - b.avg);
+            const best = rows[0].k, name = LP_METHODS[best].name, declared = declaredMethods();
+            if (!declared.length) return `Dữ liệu làm bài gợi ý em nên bắt đầu với cách “${name}”.`;
+            if (declared.includes(best)) return `Khớp: em tự nhận hợp với cách này và kết quả làm bài cũng ủng hộ (“${name}”).`;
+            return `Khác biệt: em nghiêng về “${declared.map((k) => LP_METHODS[k].name).join(", ")}”, nhưng làm đúng hoặc nhanh hơn với “${name}”. Hãy thử thêm vài lượt để chắc hơn.`;
+        }
+        function exploreInstr() {
+            return surveyResult && surveyResult.unsure ? "\n\nHỌC SINH CHƯA BIẾT THẾ MẠNH CỦA MÌNH: hãy luân phiên các cách giải thích (hình hoặc sơ đồ, công thức, ví dụ số cụ thể, tự nói lại) qua các câu trả lời, và cuối câu trả lời hỏi ngắn em thấy cách nào dễ hiểu hơn." : "";
         }
 
         window.addEventListener("DOMContentLoaded", () => {
