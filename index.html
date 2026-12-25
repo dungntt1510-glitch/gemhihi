@@ -965,7 +965,7 @@
             <label class="block font-bold">Chương trình theo học<select id="ob-curriculum" class="w-full min-h-[44px] px-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700"><option value="">-- Chọn --</option><option value="GDPT 2018">GDPT 2018 (Việt Nam)</option><option value="IELTS">IELTS / Học thuật Quốc tế</option><option value="AP">AP (Advanced Placement)</option><option value="Đại học">Đại học / Chuyên sâu</option><option value="Khác">Tự học / Khác</option></select></label>
             <label class="block font-bold">Thời gian học mỗi ngày<select id="ob-time" class="w-full min-h-[44px] px-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700"><option value="">-- Chọn --</option><option value="30 phút">30 phút</option><option value="1 tiếng">1 tiếng</option><option value="2 tiếng">2 tiếng</option><option value="Hơn 2 tiếng">Hơn 2 tiếng</option></select></label>
             <p id="ob-err" class="hidden text-xs font-bold text-rose-600 dark:text-rose-400 bg-rose-50 dark:bg-rose-500/15 px-3 py-2 rounded-xl border border-rose-200 dark:border-rose-500/30"></p>
-            <label class="flex items-start gap-2 text-xs"><input id="ob-consent" type="checkbox" class="mt-0.5"> <span>Mình hiểu câu hỏi được gửi tới Google Gemini để trả lời, sẽ không nhập thông tin cá nhân nhạy cảm (số điện thoại, địa chỉ, mật khẩu). Nếu dưới 18 tuổi, mình đã được phụ huynh đồng ý.</span></label>
+            <p class="text-[11px] opacity-60">Câu hỏi được gửi tới Google Gemini để trả lời. Đừng nhập thông tin cá nhân nhạy cảm.</p>
             <button type="submit" class="w-full min-h-[48px] rounded-xl brand-gradient text-white font-bold shadow-md shadow-indigo-500/25">Tiếp tục: làm khảo sát</button>
             <div class="pt-2 border-t border-slate-200 dark:border-slate-700 space-y-2">
                 <div class="text-xs font-bold">Đã dùng Gemhihi trước đó?</div>
@@ -4714,6 +4714,12 @@
                 };
                 bar.appendChild(btn);
             });
+            const tplBtn = document.createElement("button");
+            tplBtn.type = "button";
+            tplBtn.className = "shrink-0 min-h-[30px] px-2.5 rounded-full text-[11px] font-semibold bg-white dark:bg-slate-900 text-indigo-700 dark:text-indigo-300 border border-dashed border-indigo-300 dark:border-indigo-500/50 whitespace-nowrap";
+            tplBtn.textContent = "✏️ Mẫu câu ▾";
+            tplBtn.onclick = () => { const t = document.getElementById("quick-tpl"); if (t) t.classList.toggle("hidden"); };
+            bar.appendChild(tplBtn);
         }
 
         function handleInputKeydown(e) {
@@ -5679,7 +5685,6 @@
             const missing = { name: "tên gọi", grade: "lớp / trình độ", goal: "môn hoặc mục tiêu", curriculum: "chương trình", time: "thời gian học mỗi ngày" };
             const first = Object.keys(vals).find((k) => !vals[k]);
             if (first) { err.textContent = `Bạn hãy điền ${missing[first]} nhé!`; err.classList.remove("hidden"); return; }
-            if (!document.getElementById("ob-consent").checked) { err.textContent = "Bạn hãy tích vào ô đồng ý ở cuối form nhé!"; err.classList.remove("hidden"); return; }
             err.classList.add("hidden");
             Object.assign(profile, vals);
             saveState(); fillProfileInputs(); renderStats();
@@ -5864,8 +5869,8 @@
             const input = document.getElementById("chat-input"), form = input && input.closest("form");
             const tpl = [["📖 Giải theo SGK", "Giải theo cách trình bày trong SGK Việt Nam (chương trình GDPT 2018), có các bước rõ ràng: "], ["✍️ Chấm tự luận", "Hãy chấm bài tự luận sau theo thang điểm 10, nêu từng ý đúng hoặc thiếu và điểm ước lượng cho từng ý (chỉ là ước lượng tham khảo):\n"], ["🧠 Rút gọn học thuộc", "Rút gọn nội dung sau thành các ý ngắn dễ học thuộc, kèm mẹo nhớ: "], ["🔍 Lỗi sai từ ảnh", "Hãy xem ảnh bài làm của mình (dán ảnh bằng Ctrl+V), chỉ ra từng lỗi sai và giải thích vì sao sai: "]];
             if (form) {
-                form.insertAdjacentHTML("beforebegin", `<div id="quick-tpl" class="flex gap-1.5 overflow-x-auto pb-1">${tpl.map((t, i) => `<button type="button" data-i="${i}" class="shrink-0 px-3 min-h-[34px] rounded-full text-[11px] font-bold border border-slate-300 dark:border-slate-600">${t[0]}</button>`).join("")}</div>`);
-                document.getElementById("quick-tpl").onclick = (e) => { const b = e.target.closest("button"); if (!b) return; input.value = tpl[b.dataset.i][1]; if (typeof autoResizeInput === "function") autoResizeInput(input); input.focus(); };
+                form.insertAdjacentHTML("beforebegin", `<div id="quick-tpl" class="hidden flex gap-1.5 overflow-x-auto pb-1">${tpl.map((t, i) => `<button type="button" data-i="${i}" class="shrink-0 px-3 min-h-[34px] rounded-full text-[11px] font-bold border border-slate-300 dark:border-slate-600">${t[0]}</button>`).join("")}</div>`);
+                document.getElementById("quick-tpl").onclick = (e) => { const b = e.target.closest("button"); if (!b) return; input.value = tpl[b.dataset.i][1]; document.getElementById("quick-tpl").classList.add("hidden"); if (typeof autoResizeInput === "function") autoResizeInput(input); input.focus(); };
             }
             const w = document.getElementById("welcome-screen");
             const cards = [["➗ Toán chứng minh", "Chứng minh: với mọi a, b dương thì (a+b)/2 ≥ √(ab). Gợi ý từng bước giúp mình."], ["📖 Văn phân tích", "Phân tích bài thơ Đồng chí của Chính Hữu theo bố cục: nội dung, nghệ thuật, ý nghĩa."], ["🏛️ Sử mốc thời gian", "Tóm tắt diễn biến và ý nghĩa trận Bạch Đằng năm 938 theo mốc thời gian."], ["🌏 Địa lý", "Giải thích vì sao khí hậu Việt Nam phân hóa theo chiều Bắc - Nam và Đông - Tây."], ["🌱 Sinh học", "Giải thích quá trình quang hợp và các yếu tố ảnh hưởng, kèm một bài tập thường gặp."], ["🔤 Anh sửa ngữ pháp", "Sửa ngữ pháp và giải thích lỗi: 'She don't like going to school on Sundays because she have too much homework.'"]];
