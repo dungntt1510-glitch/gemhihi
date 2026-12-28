@@ -684,7 +684,7 @@
                         </svg>
                     </button>
 
-                    <button type="button" onclick="openTasks()" title="Nhiệm vụ & thành tích" class="min-h-[40px] px-3 rounded-xl border border-slate-300 dark:border-slate-600 font-bold text-xs">Nhiệm vụ</button>
+                    <button id="streak-btn" type="button" onclick="openTasks()" title="Chuỗi học, nhiệm vụ & thành tựu" class="min-h-[40px] px-3 rounded-xl border border-slate-300 dark:border-slate-600 font-bold text-xs">🔥 0<span class="hidden sm:inline"> Nhiệm vụ</span></button>
                 <button type="button" onclick="openNotebook()" title="Sổ tay ôn tập" class="min-h-[40px] px-3 rounded-xl border border-slate-300 dark:border-slate-600 font-bold text-xs">Sổ tay</button>
                 <button type="button" onclick="openReportDialog()" title="Khám phá & báo cáo" class="min-h-[40px] px-3 rounded-xl border border-slate-300 dark:border-slate-600 font-bold text-xs">Báo cáo</button>
                 <button type="button" onclick="openUserDialog()" title="Mới / Người dùng mới" aria-label="Mới / Người dùng mới" class="min-w-[40px] min-h-[40px] sm:min-h-[44px] px-1.5 sm:px-2.5 rounded-xl flex items-center justify-center gap-1 text-slate-600 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700/70 transition text-xs font-bold">
@@ -979,7 +979,8 @@
 
     <style>#print-report{display:none}@media print{body>*:not(#print-report){display:none!important}dialog{display:none!important}#print-report{display:block!important;padding:24px;color:#000;background:#fff}}</style>
     <div id="print-report"></div>
-    <dialog id="qs-dialog" class="p-0 w-[94vw] max-w-2xl max-h-[90dvh] rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 shadow-2xl"><div class="p-4 space-y-3 text-sm overflow-y-auto max-h-[90dvh]"><div class="flex items-center justify-between"><h2 class="text-base font-extrabold">Nhiệm vụ &amp; thành tích</h2><button type="button" onclick="document.getElementById('qs-dialog').close()" class="min-h-[40px] px-3 rounded-xl border border-slate-300 dark:border-slate-600 font-bold text-xs">Đóng</button></div><div id="qs-body" class="space-y-4"></div></div></dialog>
+    <style>@keyframes flameP{0%,100%{transform:scale(1)}50%{transform:scale(1.18)}}</style>
+    <dialog id="qs-dialog" class="p-0 w-[94vw] max-w-2xl max-h-[90dvh] rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 shadow-2xl"><div class="p-4 space-y-3 text-sm overflow-y-auto max-h-[90dvh]"><div class="flex items-center justify-between"><h2 class="text-base font-extrabold">Nhiệm vụ &amp; thành tựu</h2><button type="button" onclick="document.getElementById('qs-dialog').close()" class="min-h-[40px] px-3 rounded-xl border border-slate-300 dark:border-slate-600 font-bold text-xs">Đóng</button></div><div id="qs-body" class="space-y-4"></div></div></dialog>
     <dialog id="qz-dialog" class="p-0 w-[94vw] max-w-2xl max-h-[90dvh] rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 shadow-2xl"><div class="p-4 space-y-3 text-sm overflow-y-auto max-h-[90dvh]"><div class="flex items-center justify-between"><h2 class="text-base font-extrabold">Trắc nghiệm nhanh</h2><button type="button" onclick="document.getElementById('qz-dialog').close()" class="min-h-[40px] px-3 rounded-xl border border-slate-300 dark:border-slate-600 font-bold text-xs">Đóng</button></div><div id="qz-body" class="space-y-3"></div></div></dialog>
     <dialog id="nb-dialog" class="p-0 w-[94vw] max-w-2xl max-h-[90dvh] rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 shadow-2xl"><div class="p-4 space-y-3 text-sm overflow-y-auto max-h-[90dvh]"><div class="flex items-center justify-between"><h2 class="text-base font-extrabold">Sổ tay ôn tập</h2><button type="button" onclick="document.getElementById('nb-dialog').close()" class="min-h-[40px] px-3 rounded-xl border border-slate-300 dark:border-slate-600 font-bold text-xs">Đóng</button></div><div id="nb-body" class="space-y-3"></div></div></dialog>
     <dialog id="rp-dialog" class="p-0 w-[94vw] max-w-2xl max-h-[90dvh] rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 shadow-2xl"><div class="p-4 space-y-4 text-sm overflow-y-auto max-h-[90dvh]"><div class="flex items-center justify-between"><h2 class="text-base font-extrabold">Khám phá &amp; báo cáo</h2><button type="button" onclick="document.getElementById('rp-dialog').close()" class="min-h-[40px] px-3 rounded-xl border border-slate-300 dark:border-slate-600 font-bold text-xs">Đóng</button></div><div id="rp-body" class="space-y-4"></div></div></dialog>
@@ -1895,7 +1896,7 @@
                 list.innerHTML = `<div class="text-center text-xs text-slate-400 dark:text-slate-500 py-8">Chưa có mục tiêu nào hôm nay.<br>Thêm 1 việc nhỏ để bắt đầu nhé!</div>`;
                 return;
             }
-            list.innerHTML = todos.map((item, idx) => `
+            list.innerHTML = `<p class="text-[11px] opacity-70 mb-1">Tích vào một mục tiêu để làm 3 câu kiểm tra. Đúng 2/3 là mục tiêu hoàn thành.</p>` + todos.map((item, idx) => `
                 <div class="flex items-center gap-2 p-2.5 rounded-xl border transition ${item.done ? "bg-slate-50 dark:bg-slate-800/50 border-slate-200/70 dark:border-slate-700/70 text-slate-400" : "bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100"}">
                     <button type="button" onclick="toggleTodo(${idx})" class="flex items-center gap-2.5 flex-1 min-w-0 text-left min-h-[36px]">
                         <span class="w-5 h-5 rounded-md border flex items-center justify-center shrink-0 transition ${item.done ? "bg-emerald-500 border-emerald-500 text-white" : "border-indigo-400"}">
@@ -1917,7 +1918,7 @@
             todos.unshift({ text: val, done: false });
             inp.value = ""; saveState(); renderTodos();
         }
-        function toggleTodo(i) { if (!todos[i]) return; todos[i].done = !todos[i].done; saveState(); renderTodos(); }
+        function toggleTodo(i) { const t = todos[i]; if (!t) return; if (t.done) { t.done = false; saveState(); renderTodos(); } else startGoalQuiz(t); }
         function removeTodo(i) { todos.splice(i, 1); saveState(); renderTodos(); }
 
         // ==========================================
@@ -5583,7 +5584,7 @@
             });
         }
         function buildUserSnapshot() {
-            return { profile, stats, todos, mistakesMemory, feedbackLog: feedbackLog.slice(0, 50), surveyResult, miTriedMap, metrics, loop: getLoop(), notebook: getNb(), hints: getHints(), acts: getAct(), messages: slimMessagesForSave() };
+            return { profile, stats, todos, mistakesMemory, feedbackLog: feedbackLog.slice(0, 50), surveyResult, miTriedMap, metrics, loop: getLoop(), notebook: getNb(), hints: getHints(), acts: getAct(), doneDays: doneDays(), ach: getJson(ACH_KEY, {}), messages: slimMessagesForSave() };
         }
         function defaultUserLabel() {
             return `${profile.name ? profile.name + " • " : ""}${profile.grade || "Chưa nhập lớp"}${profile.goal ? " • " + profile.goal : ""}`;
@@ -5598,7 +5599,7 @@
             if (typeof isBusy !== "undefined" && isBusy) abortActiveRequest("user");
             [KEYS.PROFILE, KEYS.STATS, KEYS.TODOS, KEYS.MESSAGES, KEYS.SURVEY, KEYS.MI_TRIED, KEYS.CACHE, KEYS.FEEDBACK, KEYS.MISTAKES, KEYS.METRICS]
                 .forEach((k) => { try { localStorage.removeItem(k); } catch (e) {} });
-            try { sessionStorage.removeItem(KEYS.MESSAGES); localStorage.removeItem(LOOP_KEY); localStorage.removeItem(NB_KEY); localStorage.removeItem(HINT_KEY); [ACT_KEY, DONE_KEY, USED_KEY, NUDGE_KEY].forEach((k) => localStorage.removeItem(k)); } catch (e) {}
+            try { sessionStorage.removeItem(KEYS.MESSAGES); localStorage.removeItem(LOOP_KEY); localStorage.removeItem(NB_KEY); localStorage.removeItem(HINT_KEY); [ACT_KEY, DONE_KEY, ACH_KEY, USED_KEY, NUDGE_KEY, "gemhihi_dayplan"].forEach((k) => localStorage.removeItem(k)); } catch (e) {}
             location.reload();
         }
         function openUserDialog() {
@@ -5640,6 +5641,8 @@
                 localStorage.setItem(NB_KEY, JSON.stringify(d.notebook || {}));
                 localStorage.setItem(HINT_KEY, JSON.stringify(d.hints || []));
                 localStorage.setItem(ACT_KEY, JSON.stringify(d.acts || []));
+                localStorage.setItem(DONE_KEY, JSON.stringify(d.doneDays || []));
+                localStorage.setItem(ACH_KEY, JSON.stringify(d.ach || {}));
                 localStorage.removeItem(KEYS.CACHE);
                 sessionStorage.setItem(KEYS.MESSAGES, JSON.stringify(d.messages || []));
             } catch (e) { showToast("Không khôi phục được hồ sơ", "error"); return; }
@@ -5772,6 +5775,7 @@
             if (lp.i >= 3) {
                 const s = { at: Date.now(), items: lp.items };
                 try { const a = getLoop(); a.push(s); localStorage.setItem(LOOP_KEY, JSON.stringify(a.slice(-30))); } catch (e) {}
+                lp.items.forEach((it) => logAct("quiz", { ok: it.ok, src: "loop" }));
                 logAct("loop");
                 box.innerHTML = `<h2 class="text-base font-extrabold">Kết quả lượt này</h2><p class="text-xs italic opacity-80">${escapeHtml(coachOff() ? "" : coachPick(COACH.loopEnd))}</p>${lp.items.map((it) => `<div class="text-xs py-1 border-b border-slate-200 dark:border-slate-700">${LP_METHODS[it.m].name}: ${it.ok ? "đúng" : "sai"} • ${it.sec} giây</div>`).join("")}<h3 class="font-extrabold pt-2">Tích lũy</h3>${loopTableHtml()}<p class="text-xs font-bold">${behaviorInsight()}</p><p class="text-[11px] opacity-70">Thứ tự cách học và câu hỏi được xáo ngẫu nhiên để giảm ảnh hưởng của việc làm quen dần.</p><button type="button" onclick="document.getElementById('lp-dialog').close();openReportDialog()" class="min-h-[44px] px-4 rounded-xl brand-gradient text-white font-bold text-xs">Xem báo cáo</button>`;
                 lp = null; return;
@@ -5844,7 +5848,7 @@
             nb.cards.unshift({ id: "c" + Date.now(), q: msg.userQueryRef || "Câu hỏi đã lưu", a: a.slice(0, 800), at: Date.now() });
             if (setNb(nb)) { markUsed("notebook"); logAct("card"); coachSay("Đã lưu thẻ. Mở Sổ tay để ôn lại khi rảnh nhé.", [{ act: "Mở Sổ tay", fn: () => openNotebook() }]); }
         }
-        async function genQuiz(msg) {
+        async function genQuiz(msg, ctx) {
             markUsed("quiz");
             if (!getActiveApiKey()) { showToast("Cần kết nối AI để tạo câu hỏi", "error"); return; }
             const d = document.getElementById("qz-dialog"), box = document.getElementById("qz-body");
@@ -5852,21 +5856,21 @@
             const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), 45000);
             try {
                 const model = (settings.deepModel || settings.fastModel || DEFAULT_FAST_MODEL).trim();
-                const prompt = `Dựa CHỈ vào nội dung bài giải thích dưới đây, tạo đúng 3 câu trắc nghiệm tiếng Việt, mỗi câu 4 lựa chọn, đúng 1 đáp án, mỗi lựa chọn sai phải hợp lý. Không bịa thêm kiến thức ngoài nội dung. Trả về JSON thuần: {"questions":[{"q":"","options":["","","",""],"answer":0,"explain":""}]}, trong đó answer là chỉ số 0-3 của đáp án đúng.\n\nNỘI DUNG:\n${String(msg.text || "").slice(0, 4000)}`;
+                const prompt = (ctx && ctx.goal) ? goalQuizPrompt(ctx.goal) : `Dựa CHỈ vào nội dung bài giải thích dưới đây, tạo đúng 3 câu trắc nghiệm tiếng Việt, mỗi câu 4 lựa chọn, đúng 1 đáp án, mỗi lựa chọn sai phải hợp lý. Không bịa thêm kiến thức ngoài nội dung. Trả về JSON thuần: {"questions":[{"q":"","options":["","","",""],"answer":0,"explain":""}]}, trong đó answer là chỉ số 0-3 của đáp án đúng.\n\nNỘI DUNG:\n${String(msg.text || "").slice(0, 4000)}`;
                 const res = await geminiRequest(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, { signal: ctl.signal, body: JSON.stringify({ contents: [{ role: "user", parts: [{ text: prompt }] }], generationConfig: { temperature: 0.4, maxOutputTokens: 2048, responseMimeType: "application/json" } }) });
                 if (!res.ok) throw new Error(await geminiErrorMessage(res));
                 const data = await res.json();
                 const txt = (data?.candidates?.[0]?.content?.parts || []).map((p) => p.text || "").join("").replace(/```json|```/g, "").trim();
                 const qs = (JSON.parse(txt).questions || []).filter((x) => x && x.q && Array.isArray(x.options) && x.options.length === 4 && Number.isInteger(x.answer) && x.answer >= 0 && x.answer < 4).slice(0, 3);
                 if (!qs.length) throw new Error("AI trả về câu hỏi không hợp lệ");
-                qz = { qs, i: 0, score: 0, done: false }; qzRender();
+                qz = { qs, i: 0, score: 0, done: false, ctx }; qzRender();
             } catch (e) {
                 box.innerHTML = `<p class="text-sm text-rose-600 dark:text-rose-400">Không tạo được câu hỏi: ${escapeHtml(e.name === "AbortError" ? "hết thời gian chờ" : e.message || "lỗi")}. Hãy thử lại.</p>`;
             } finally { clearTimeout(timer); }
         }
         function qzRender() {
             const box = document.getElementById("qz-body");
-            if (qz.i >= qz.qs.length) { box.innerHTML = `<h2 class="text-base font-extrabold">Kết quả: ${qz.score}/${qz.qs.length}</h2><p class="text-xs">Câu làm sai đã được lưu vào Sổ tay để ôn lại.</p><p class="text-xs italic opacity-80">${escapeHtml(coachOff() ? "" : coachPick(COACH.quizEnd))}</p><button type="button" onclick="document.getElementById('qz-dialog').close()" class="min-h-[44px] px-4 rounded-xl brand-gradient text-white font-bold text-xs">Xong</button>`; return; }
+            if (qz.i >= qz.qs.length) { box.innerHTML = `<h2 class="text-base font-extrabold">Kết quả: ${qz.score}/${qz.qs.length}</h2>${goalResultHtml()}<p class="text-xs">Câu làm sai đã được lưu vào Sổ tay để ôn lại.</p><p class="text-xs italic opacity-80">${escapeHtml(coachOff() ? "" : coachPick(COACH.quizEnd))}</p><button type="button" onclick="document.getElementById('qz-dialog').close()" class="min-h-[44px] px-4 rounded-xl brand-gradient text-white font-bold text-xs">Xong</button>`; return; }
             const q = qz.qs[qz.i];
             box.innerHTML = `<div class="text-[11px] font-bold text-indigo-600 dark:text-indigo-300">CÂU ${qz.i + 1}/${qz.qs.length}</div><p class="font-bold text-sm">${escapeHtml(q.q)}</p><div id="qz-opts" class="space-y-2">${q.options.map((t, k) => `<button type="button" onclick="qzPick(${k})" class="w-full text-left min-h-[44px] px-3 rounded-xl border border-slate-300 dark:border-slate-600 font-semibold text-sm">${escapeHtml(String(t))}</button>`).join("")}</div><div id="qz-fb"></div><p class="text-[11px] opacity-70">Câu hỏi do AI tạo, hãy đối chiếu SGK nếu thấy nghi ngờ.</p>`;
         }
@@ -5994,37 +5998,44 @@
         }
 
         // ==========================================
-        // NHIỆM VỤ TUẦN, CHUỖI HỌC, ĐIỂM & HUY HIỆU (tính từ hoạt động học thật)
+        // NHIỆM VỤ NGÀY (tính chuỗi), MỤC TIÊU CÓ CÂU KIỂM TRA, BẢNG THÀNH TỰU
         // ==========================================
-        const ACT_KEY = "gemhihi_act", DONE_KEY = "gemhihi_taskdone";
+        const ACT_KEY = "gemhihi_act", DONE_KEY = "gemhihi_taskdone", ACH_KEY = "gemhihi_ach";
         const dayIdx = (t) => Math.floor((t - new Date(t).getTimezoneOffset() * 60000) / 864e5);
         function getAct() { const a = getJson(ACT_KEY, []); return Array.isArray(a) ? a : []; }
+        function doneDays() { const a = getJson(DONE_KEY, []); return Array.isArray(a) ? a : []; }
         function logAct(type, d) {
             const a = getAct(); a.push({ t: Date.now(), type, ...(d || {}) });
             try { localStorage.setItem(ACT_KEY, JSON.stringify(a.slice(-1500))); } catch (e) {}
             checkTasks();
         }
-        function weekStart(now) { const d = new Date(now); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return d.getTime(); }
         function ladderMax(acts) { const m = {}; acts.filter((a) => a.type === "ladder").forEach((a) => { m[a.lid] = Math.max(m[a.lid] || 0, a.lv); }); return Object.values(m); }
-        function weekTasks() {
-            const w0 = weekStart(Date.now()), acts = getAct().filter((a) => a.t >= w0);
+        function dayTasks() {
+            const t0 = new Date(); t0.setHours(0, 0, 0, 0);
+            const acts = getAct().filter((a) => a.t >= t0.getTime()), nb = getNb(), today = dayIdx(Date.now());
+            let plan = getJson("gemhihi_dayplan", {});
+            if (plan.day !== today) { plan = { day: today, mat: nb.cards.length + nb.wrong.length >= 2 }; try { localStorage.setItem("gemhihi_dayplan", JSON.stringify(plan)); } catch (e) {} }
+            const hasMat = plan.mat;
             return [
-                { id: "quiz", text: "Làm đúng 8 câu trắc nghiệm", cur: acts.filter((a) => a.type === "quiz" && a.ok).length, goal: 8 },
-                { id: "think", text: "Tự nghĩ đến gợi ý 2 mà chưa xem lời giải đầy đủ (3 bài)", cur: ladderMax(acts).filter((v) => v === 2).length, goal: 3 },
-                { id: "review", text: "Ôn lại 5 thẻ hoặc câu sai trong Sổ tay", cur: new Set(acts.filter((a) => a.type === "review").map((a) => a.id)).size, goal: 5 },
-                { id: "loop", text: "Làm 2 lượt “Thử 3 cách giải”", cur: acts.filter((a) => a.type === "loop").length, goal: 2 },
-                { id: "days", text: "Học đủ 3 ngày trong tuần", cur: new Set(acts.map((a) => dayIdx(a.t))).size, goal: 3 }
+                { id: "quiz", text: "Làm đúng 3 câu trắc nghiệm", cur: acts.filter((a) => a.type === "quiz" && a.ok).length, goal: 3 },
+                hasMat ? { id: "review", text: "Ôn lại 2 thẻ hoặc câu sai trong Sổ tay", cur: new Set(acts.filter((a) => a.type === "review").map((a) => a.id)).size, goal: 2 }
+                       : { id: "review", text: "Lưu 1 flashcard từ câu trả lời của AI", cur: acts.filter((a) => a.type === "card").length, goal: 1 },
+                { id: "goal", text: "Hoàn thành 1 mục tiêu học hôm nay (qua câu kiểm tra)", cur: acts.filter((a) => a.type === "goal" && !a.self).length, goal: 1 }
             ];
         }
         function checkTasks() {
-            const wk = String(weekStart(Date.now())), store = getJson(DONE_KEY, {}), done = store[wk] || [];
-            const fresh = weekTasks().filter((t) => t.cur >= t.goal && !done.includes(t.id));
-            if (!fresh.length) return;
-            store[wk] = done.concat(fresh.map((t) => t.id)); try { localStorage.setItem(DONE_KEY, JSON.stringify({ [wk]: store[wk] })); } catch (e) {}
-            fresh.forEach((t) => showToast(`🎉 Hoàn thành nhiệm vụ: ${t.text}`, "success", 4500));
+            const today = dayIdx(Date.now()), days = doneDays();
+            if (!days.includes(today) && dayTasks().every((t) => t.cur >= t.goal)) {
+                days.push(today); try { localStorage.setItem(DONE_KEY, JSON.stringify(days.slice(-400))); } catch (e) {}
+                showToast(`🔥 Hoàn thành nhiệm vụ ngày! Chuỗi học: ${streakInfo().streak} ngày (${streakTheme(streakInfo().streak).name})`, "success", 5000);
+                updateStreakChip();
+            }
+            const ach = getJson(ACH_KEY, {}), c = achCounts();
+            ACH.forEach((a) => { const t = tierOf(a.val(c), a.tiers); if (t > (ach[a.id] || 0)) { ach[a.id] = t; showToast(`🏆 Thành tựu mới: ${a.n} (${["Đồng", "Bạc", "Vàng"][t - 1]})!`, "success", 5000); } });
+            try { localStorage.setItem(ACH_KEY, JSON.stringify(ach)); } catch (e) {}
         }
         function streakInfo() {
-            const act = new Set(getAct().map((a) => dayIdx(a.t))), today = dayIdx(Date.now());
+            const act = new Set(doneDays()), today = dayIdx(Date.now());
             let streak = 0, lastMiss = -99;
             for (let i = 0; i < 400; i++) {
                 if (act.has(today - i)) { streak++; continue; }
@@ -6036,33 +6047,86 @@
         }
         function xpInfo() {
             const acts = getAct(), per = {};
-            acts.forEach((a) => { const g = per[dayIdx(a.t)] || (per[dayIdx(a.t)] = { q: 0, r: 0, o: 0 }); if (a.type === "quiz") g.q += a.ok ? 10 : 2; else if (a.type === "review") g.r += 5; else if (a.type === "loop") g.o += 20; else if (a.type === "card") g.o += 3; });
-            let xp = Object.values(per).reduce((s, g) => s + Math.min(g.q, 100) + Math.min(g.r, 30) + Math.min(g.o, 60), 0);
+            acts.forEach((a) => { const g = per[dayIdx(a.t)] || (per[dayIdx(a.t)] = { q: 0, r: 0, o: 0 }); if (a.type === "quiz") g.q += a.ok ? 10 : 2; else if (a.type === "review") g.r += 5; else if (a.type === "loop") g.o += 20; else if (a.type === "card") g.o += 3; else if (a.type === "goal" && !a.self) g.o += 15; });
+            let xp = Object.values(per).reduce((s, g) => s + Math.min(g.q, 100) + Math.min(g.r, 30) + Math.min(g.o, 60), 0) + doneDays().length * 20;
             ladderMax(acts).forEach((v) => { xp += v === 2 ? 8 : v === 3 ? 3 : 2; });
-            return { xp, level: Math.floor(xp / 100) + 1, into: xp % 100 };
+            const level = Math.floor(xp / 100) + 1;
+            return { xp, level, into: xp % 100, rank: ["Tân binh", "Học viên", "Chiến binh", "Cao thủ", "Bậc thầy"][Math.min(4, Math.floor((level - 1) / 2))] };
         }
-        function badgeList() {
-            const acts = getAct(), st = streakInfo().streak, lm = ladderMax(acts);
-            return [
-                { i: "🚀", n: "Khởi động", d: "Làm câu trắc nghiệm đầu tiên", ok: acts.some((a) => a.type === "quiz") },
-                { i: "🎯", n: "Chính xác", d: "Đúng 10 câu trắc nghiệm", ok: acts.filter((a) => a.type === "quiz" && a.ok).length >= 10 },
-                { i: "🧠", n: "Tự nghĩ", d: "3 bài dừng ở gợi ý 2", ok: lm.filter((v) => v === 2).length >= 3 },
-                { i: "🔭", n: "Nhà thám hiểm", d: "3 lượt thử 3 cách giải", ok: acts.filter((a) => a.type === "loop").length >= 3 },
-                { i: "📚", n: "Ôn tập đều", d: "Ôn 10 thẻ hoặc câu sai", ok: new Set(acts.filter((a) => a.type === "review").map((a) => a.id)).size >= 10 },
-                { i: "🔥", n: "Chuỗi 3 ngày", d: "Học 3 ngày liên tiếp", ok: st >= 3 },
-                { i: "🏅", n: "Chuỗi 7 ngày", d: "Học 7 ngày liên tiếp", ok: st >= 7 }
-            ];
+        const ACH = [
+            { id: "right", i: "🎯", n: "Thiện xạ", d: "Trả lời đúng câu trắc nghiệm", tiers: [10, 50, 150], val: (c) => c.right },
+            { id: "think", i: "🧠", n: "Tự nghĩ", d: "Bài dừng ở gợi ý 2", tiers: [3, 10, 30], val: (c) => c.think },
+            { id: "review", i: "📚", n: "Ôn tập", d: "Thẻ hoặc câu sai đã ôn", tiers: [5, 20, 60], val: (c) => c.review },
+            { id: "loop", i: "🔭", n: "Thám hiểm", d: "Lượt thử 3 cách giải", tiers: [1, 3, 10], val: (c) => c.loop },
+            { id: "card", i: "🗂️", n: "Sưu tầm", d: "Flashcard đã lưu", tiers: [3, 15, 50], val: (c) => c.card },
+            { id: "goal", i: "🏁", n: "Chinh phục", d: "Mục tiêu hoàn thành qua kiểm tra", tiers: [1, 5, 20], val: (c) => c.goal },
+            { id: "days", i: "🔥", n: "Siêng năng", d: "Ngày hoàn thành nhiệm vụ", tiers: [3, 10, 30], val: (c) => c.days },
+            { id: "streak", i: "⚡", n: "Chuỗi lửa", d: "Chuỗi học liên tiếp", tiers: [3, 7, 30], val: (c) => c.streak }
+        ];
+        function tierOf(v, tiers) { return tiers.filter((x) => v >= x).length; }
+        function achCounts() {
+            const acts = getAct();
+            return { right: acts.filter((a) => a.type === "quiz" && a.ok).length, think: ladderMax(acts).filter((v) => v === 2).length, review: new Set(acts.filter((a) => a.type === "review").map((a) => a.id)).size, loop: acts.filter((a) => a.type === "loop").length, card: acts.filter((a) => a.type === "card").length, goal: acts.filter((a) => a.type === "goal" && !a.self).length, days: doneDays().length, streak: streakInfo().streak };
         }
-        function progressSummary() { const t = weekTasks(), s = streakInfo(), x = xpInfo(); return `${t.filter((k) => k.cur >= k.goal).length}/${t.length} nhiệm vụ tuần, chuỗi ${s.streak} ngày, cấp ${x.level} (${x.xp} điểm)`; }
-        function openTasks() { renderTasks(); const d = document.getElementById("qs-dialog"); if (!d.open) d.showModal(); }
+        function progressSummary() { const t = dayTasks(), s = streakInfo(), x = xpInfo(); return `${t.filter((k) => k.cur >= k.goal).length}/${t.length} nhiệm vụ hôm nay, chuỗi ${s.streak} ngày, cấp ${x.level} ${x.rank} (${x.xp} điểm)`; }
+        // Hiển thị chuỗi học: màu và độ rực đổi theo số ngày
+        const STREAK_TIERS = [
+            { min: 0, name: "Chưa có chuỗi", from: "#94a3b8", to: "#64748b", text: "#ffffff" },
+            { min: 1, name: "Nhen lửa", from: "#fbbf24", to: "#f59e0b", text: "#3b2300" },
+            { min: 3, name: "Bùng cháy", from: "#ea580c", to: "#c2410c", text: "#ffffff" },
+            { min: 7, name: "Rực lửa", from: "#e11d48", to: "#9f1239", text: "#ffffff" },
+            { min: 14, name: "Lửa tím", from: "#9333ea", to: "#6d28d9", text: "#ffffff" },
+            { min: 30, name: "Lửa xanh huyền thoại", from: "#0284c7", to: "#4338ca", text: "#ffffff" }
+        ];
+        function streakTheme(n) { let t = STREAK_TIERS[0]; STREAK_TIERS.forEach((x) => { if (n >= x.min) t = x; }); return t; }
+        function updateStreakChip() {
+            const b = document.getElementById("streak-btn"); if (!b) return;
+            const { streak, doneToday } = streakInfo(), t = streakTheme(streak);
+            b.style.background = `linear-gradient(135deg, ${t.from}, ${t.to})`; b.style.color = t.text; b.style.borderColor = "transparent";
+            b.title = `Chuỗi học ${streak} ngày (${t.name}). Bấm để xem nhiệm vụ và thành tựu`;
+            b.innerHTML = `<span style="display:inline-block;${doneToday && streak ? "animation:flameP 1.6s ease-in-out infinite" : ""}">🔥</span> <b>${streak}</b><span class="hidden sm:inline font-bold"> Nhiệm vụ</span>`;
+        }
+        function streakBannerHtml(s) {
+            const t = streakTheme(s.streak), nextMin = STREAK_TIERS.map((x) => x.min).find((m) => m > s.streak), nt = nextMin ? streakTheme(nextMin) : null;
+            const set = new Set(doneDays()), today = dayIdx(Date.now()), wd = ["CN", "T2", "T3", "T4", "T5", "T6", "T7"];
+            const dots = [6, 5, 4, 3, 2, 1, 0].map((i) => `<div class="flex flex-col items-center gap-0.5"><span class="text-lg ${set.has(today - i) ? "" : "opacity-30 grayscale"}">${set.has(today - i) ? "🔥" : "⚪"}</span><span class="text-[10px] opacity-80">${wd[new Date(Date.now() - i * 864e5).getDay()]}</span></div>`).join("");
+            const prevMin = t.min, pct = nextMin ? Math.round(((s.streak - prevMin) / (nextMin - prevMin)) * 100) : 100;
+            return `<div class="p-4 rounded-2xl shadow-lg" style="background:linear-gradient(135deg,${t.from},${t.to});color:${t.text}">
+                <div class="flex items-center gap-4"><div style="font-size:${Math.min(72, 40 + s.streak * 2)}px;line-height:1;display:inline-block;${s.doneToday && s.streak ? "animation:flameP 1.6s ease-in-out infinite" : ""}">🔥</div>
+                <div class="flex-1 min-w-0"><div class="text-5xl font-extrabold leading-none">${s.streak}</div><div class="text-sm font-bold mt-1">ngày liên tiếp • ${t.name}</div></div></div>
+                <div class="flex justify-between mt-3">${dots}</div>
+                <div class="h-2 rounded bg-black/20 mt-3"><div class="h-2 rounded bg-white/90" style="width:${pct}%"></div></div>
+                <div class="text-[11px] mt-1 opacity-90">${nextMin ? `Còn ${nextMin - s.streak} ngày nữa để lên “${nt.name}”` : "Em đang ở cấp lửa cao nhất!"} ${s.doneToday ? "Hôm nay em đã hoàn thành nhiệm vụ ngày." : "Hoàn thành đủ nhiệm vụ ngày để giữ chuỗi."} Nghỉ 1 ngày không làm mất chuỗi.</div></div>
+                <div class="grid grid-cols-1 gap-2">`;
+        }
+        function openTasks() { updateStreakChip(); renderTasks(); const d = document.getElementById("qs-dialog"); if (!d.open) d.showModal(); }
         function renderTasks() {
-            const s = streakInfo(), x = xpInfo(), tasks = weekTasks(), badges = badgeList();
+            const s = streakInfo(), x = xpInfo(), tasks = dayTasks(), c = achCounts(), medals = ["🥉", "🥈", "🥇"];
+            const total = ACH.reduce((n, a) => n + tierOf(a.val(c), a.tiers), 0);
             document.getElementById("qs-body").innerHTML = `
-                <div class="grid grid-cols-2 gap-2"><div class="p-3 rounded-2xl border border-orange-200 dark:border-orange-500/40 bg-orange-50 dark:bg-orange-500/10"><div class="text-2xl font-extrabold">🔥 ${s.streak} ngày</div><div class="text-[11px] opacity-75">${s.doneToday ? "Hôm nay em đã học rồi, tuyệt!" : "Làm một hoạt động học để giữ chuỗi hôm nay."} Nghỉ 1 ngày không làm mất chuỗi.</div></div>
-                <div class="p-3 rounded-2xl border border-indigo-200 dark:border-indigo-500/40 bg-indigo-50 dark:bg-indigo-500/10"><div class="text-2xl font-extrabold">⭐ Cấp ${x.level}</div><div class="h-2 rounded bg-slate-200 dark:bg-slate-700 mt-1.5"><div class="h-2 rounded brand-gradient" style="width:${x.into}%"></div></div><div class="text-[11px] opacity-75 mt-1">${x.xp} điểm, còn ${100 - x.into} điểm lên cấp</div></div></div>
-                <div class="space-y-2"><h3 class="font-extrabold">Nhiệm vụ tuần này</h3>${tasks.map((t) => { const ok = t.cur >= t.goal; return `<div class="p-2.5 rounded-xl border ${ok ? "border-emerald-400 bg-emerald-50 dark:bg-emerald-500/10" : "border-slate-200 dark:border-slate-700"}"><div class="flex justify-between gap-2 text-xs font-bold"><span>${ok ? "✅" : "⬜"} ${t.text}</span><span>${Math.min(t.cur, t.goal)}/${t.goal}</span></div><div class="h-1.5 rounded bg-slate-200 dark:bg-slate-700 mt-1.5"><div class="h-1.5 rounded ${ok ? "bg-emerald-500" : "bg-indigo-500"}" style="width:${Math.min(100, (t.cur / t.goal) * 100)}%"></div></div></div>`; }).join("")}<p class="text-[11px] opacity-70">Nhiệm vụ tự đánh dấu từ việc em làm trong app và đặt lại vào mỗi thứ Hai.</p></div>
-                <div class="space-y-2"><h3 class="font-extrabold">Huy hiệu</h3><div class="grid grid-cols-2 sm:grid-cols-3 gap-2">${badges.map((b) => `<div class="p-2.5 rounded-xl border text-xs ${b.ok ? "border-amber-300 bg-amber-50 dark:bg-amber-500/10" : "border-slate-200 dark:border-slate-700 opacity-50"}"><div class="text-xl">${b.ok ? b.i : "🔒"}</div><div class="font-bold">${b.n}</div><div class="opacity-75">${b.d}</div></div>`).join("")}</div></div>
-                <p class="text-[11px] opacity-70">Điểm chỉ tính từ việc học thật và có giới hạn mỗi ngày, nên mở app nhiều lần hay chat nhiều không làm điểm tăng thêm.</p>`;
+                ${streakBannerHtml(s)}
+                <div class="p-3 rounded-2xl border border-indigo-200 dark:border-indigo-500/40 bg-indigo-50 dark:bg-indigo-500/10"><div class="text-lg font-extrabold">⭐ Cấp ${x.level} • ${x.rank}</div><div class="h-2 rounded bg-slate-200 dark:bg-slate-700 mt-1.5"><div class="h-2 rounded brand-gradient" style="width:${x.into}%"></div></div><div class="text-[11px] opacity-75 mt-1">${x.xp} điểm, còn ${100 - x.into} điểm lên cấp</div></div></div>
+                <div class="space-y-2"><h3 class="font-extrabold">Nhiệm vụ hôm nay</h3>${tasks.map((t) => { const ok = t.cur >= t.goal; return `<div class="p-2.5 rounded-xl border ${ok ? "border-emerald-400 bg-emerald-50 dark:bg-emerald-500/10" : "border-slate-200 dark:border-slate-700"}"><div class="flex justify-between gap-2 text-xs font-bold"><span>${ok ? "✅" : "⬜"} ${t.text}</span><span>${Math.min(t.cur, t.goal)}/${t.goal}</span></div><div class="h-1.5 rounded bg-slate-200 dark:bg-slate-700 mt-1.5"><div class="h-1.5 rounded ${ok ? "bg-emerald-500" : "bg-indigo-500"}" style="width:${Math.min(100, (t.cur / t.goal) * 100)}%"></div></div></div>`; }).join("")}<p class="text-[11px] opacity-70">Nhiệm vụ tự đánh dấu từ việc em làm và đặt lại mỗi ngày. Hoàn thành đủ cả ba thì ngày đó được tính vào chuỗi. “Mục tiêu” thêm ở tab Mục tiêu bên trái.</p></div>
+                <div class="space-y-2"><div class="flex justify-between items-baseline"><h3 class="font-extrabold">Bảng thành tựu</h3><span class="text-xs font-bold">${total}/${ACH.length * 3} huy chương</span></div><div class="grid grid-cols-1 sm:grid-cols-2 gap-2">${ACH.map((a) => { const v = a.val(c), t = tierOf(v, a.tiers), nx = a.tiers[t], prev = t ? a.tiers[t - 1] : 0; return `<div class="p-2.5 rounded-xl border ${t ? "border-amber-300 bg-amber-50/70 dark:bg-amber-500/10" : "border-slate-200 dark:border-slate-700"}"><div class="flex items-center gap-2"><span class="text-2xl ${t ? "" : "grayscale opacity-50"}">${a.i}</span><div class="flex-1 min-w-0"><div class="text-xs font-extrabold">${a.n}</div><div class="text-[11px] opacity-70">${a.d}</div></div><div class="text-base tracking-tight">${[0, 1, 2].map((k) => (k < t ? medals[k] : "<span class='opacity-25'>⚪</span>")).join("")}</div></div><div class="h-1.5 rounded bg-slate-200 dark:bg-slate-700 mt-2"><div class="h-1.5 rounded ${t >= 3 ? "bg-amber-500" : "bg-indigo-500"}" style="width:${nx ? Math.round(((v - prev) / (nx - prev)) * 100) : 100}%"></div></div><div class="text-[10.5px] opacity-70 mt-1">${nx ? `${v}/${nx} để lên ${["Đồng", "Bạc", "Vàng"][t]}` : "Đã đạt cấp cao nhất"}</div></div>`; }).join("")}</div></div>
+                <p class="text-[11px] opacity-70">Điểm và thành tựu chỉ tính từ việc học thật và có giới hạn mỗi ngày, nên mở app nhiều lần hay chat nhiều không làm điểm tăng thêm.</p>`;
+        }
+        // Mục tiêu học hôm nay: muốn hoàn thành phải qua 3 câu kiểm tra liên quan
+        function goalQuizPrompt(t) {
+            return `Học sinh ${profile.grade || ""}, chương trình ${profile.curriculum || "phổ thông"}, đặt mục tiêu học hôm nay: “${t.text}”. Tạo đúng 3 câu trắc nghiệm tiếng Việt kiểm tra xem học sinh đã nắm mục tiêu đó chưa, kiến thức đúng với chương trình, độ khó vừa phải, mỗi câu 4 lựa chọn, đúng 1 đáp án, lựa chọn sai phải hợp lý. Trả về JSON thuần: {"questions":[{"q":"","options":["","","",""],"answer":0,"explain":""}]}, trong đó answer là chỉ số 0-3 của đáp án đúng.`;
+        }
+        function startGoalQuiz(t) {
+            if (!getActiveApiKey()) {
+                if (confirm("Chưa kết nối AI nên chưa tạo được câu kiểm tra. Em tự xác nhận đã nắm mục tiêu này chứ? (Cách này không tính vào nhiệm vụ ngày.)")) { t.done = true; saveState(); renderTodos(); logAct("goal", { self: true }); }
+                return;
+            }
+            genQuiz({ text: t.text }, { goal: t });
+        }
+        function goalResultHtml() {
+            const c = qz && qz.ctx; if (!c || !c.goal) return "";
+            const need = Math.ceil(qz.qs.length * 2 / 3), pass = qz.score >= need;
+            if (pass && !c.finished) { c.finished = true; c.goal.done = true; saveState(); renderTodos(); logAct("goal", {}); }
+            return pass ? `<p class="text-sm font-bold text-emerald-600">✅ Đạt! Mục tiêu “${escapeHtml(c.goal.text)}” đã hoàn thành.</p>`
+                : `<p class="text-sm font-bold text-amber-600">Chưa đạt (cần đúng ${need}/${qz.qs.length}). Ôn lại các câu sai trong Sổ tay rồi thử lại nhé.</p><button type="button" onclick="document.getElementById('qz-dialog').close();startGoalQuiz(qz.ctx.goal)" class="min-h-[40px] px-3 rounded-xl brand-gradient text-white font-bold text-xs">Thử lại với câu hỏi mới</button>`;
         }
 
         window.addEventListener("DOMContentLoaded", () => {
@@ -6071,6 +6135,8 @@
             initOnboarding();
             initLearnUI();
             initCoach();
+            updateStreakChip();
+            document.addEventListener("visibilitychange", updateStreakChip);
         });
     </script>
 </body>
